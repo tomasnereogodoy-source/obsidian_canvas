@@ -1,0 +1,3710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Obsidian Canvas Studio</title>
+  <script>
+    try {
+      var __p = JSON.parse(localStorage.getItem('obsidian_canvas_studio_prefs') || '{}');
+      document.documentElement.setAttribute('data-theme', __p.theme === 'dark' ? 'dark' : 'light');
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #ffffff;
+      --bg-surface: #f6f6f8;
+      --bg-surface-hover: #ebebef;
+      --border-subtle: #dcdce2;
+      --border-strong: #b4b4bd;
+      --text-normal: #2e3338;
+      --text-muted: #6b6b75;
+      --text-faint: #9a9aa4;
+      --accent: #7f6df2;
+      --accent-hover: #8e7ef5;
+      --accent-soft: rgba(127, 109, 242, 0.22);
+      --grid-dot: rgba(0, 0, 0, 0.14);
+      color-scheme: light;
+
+      --bar-bg: rgba(255, 255, 255, 0.94);
+      --overlay-bg: rgba(255, 255, 255, 0.88);
+      --backdrop: rgba(20, 20, 30, 0.32);
+      --shadow-bar: 0 8px 32px rgba(0, 0, 0, 0.14);
+      --shadow-zoom: 0 6px 24px rgba(0, 0, 0, 0.12);
+      --shadow-toolbar: 0 8px 30px rgba(0, 0, 0, 0.16);
+      --shadow-toast: 0 6px 20px rgba(0, 0, 0, 0.14);
+      --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.22);
+      --shadow-label: 0 2px 8px rgba(0, 0, 0, 0.12);
+      --shadow-node: 0 4px 16px rgba(0, 0, 0, 0.09);
+      --shadow-node-sel: 0 8px 24px rgba(0, 0, 0, 0.16);
+      --swatch-active: #2e3338;
+      --group-bg: rgba(0, 0, 0, 0.03);
+      --group-border: #b0b0ba;
+      --group-header-bg: rgba(255, 255, 255, 0.95);
+      --scroll-thumb: rgba(0, 0, 0, 0.2);
+      --md-h1: #111111;
+      --md-h2: #1a1a1a;
+      --md-h3: #222222;
+      --code-bg: rgba(0, 0, 0, 0.07);
+      --code-color: #8a3fd1;
+      --badge-color: #5b49d6;
+      --strong: #111111;
+      --hairline: rgba(0, 0, 0, 0.07);
+
+      /* Paleta estándar de 6 colores de Obsidian Canvas */
+      --c-1: #fb464c;
+      --c-2: #e9973f;
+      --c-3: #e0de71;
+      --c-4: #44cf6e;
+      --c-5: #53dfdd;
+      --c-6: #a882ff;
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: #1e1e1e;
+      --bg-secondary: #161616;
+      --bg-surface: #262626;
+      --bg-surface-hover: #2f2f2f;
+      --border-subtle: #363636;
+      --border-strong: #4d4d4d;
+      --text-normal: #dcddde;
+      --text-muted: #999999;
+      --text-faint: #666666;
+      --grid-dot: rgba(255, 255, 255, 0.11);
+      color-scheme: dark;
+
+      --bar-bg: rgba(22, 22, 22, 0.94);
+      --overlay-bg: rgba(22, 22, 22, 0.85);
+      --backdrop: rgba(0, 0, 0, 0.65);
+      --shadow-bar: 0 8px 32px rgba(0, 0, 0, 0.5);
+      --shadow-zoom: 0 6px 24px rgba(0, 0, 0, 0.45);
+      --shadow-toolbar: 0 8px 30px rgba(0, 0, 0, 0.55);
+      --shadow-toast: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --shadow-modal: 0 20px 50px rgba(0, 0, 0, 0.65);
+      --shadow-label: 0 2px 8px rgba(0, 0, 0, 0.35);
+      --shadow-node: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --shadow-node-sel: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --swatch-active: #ffffff;
+      --group-bg: rgba(255, 255, 255, 0.025);
+      --group-border: #4a4a4a;
+      --group-header-bg: rgba(30, 30, 30, 0.9);
+      --scroll-thumb: rgba(255, 255, 255, 0.16);
+      --md-h1: #ffffff;
+      --md-h2: #f3f3f3;
+      --md-h3: #e8e8e8;
+      --code-bg: rgba(0, 0, 0, 0.38);
+      --code-color: #e2b9ff;
+      --badge-color: #b7abff;
+      --strong: #ffffff;
+      --hairline: rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-primary);
+      color: var(--text-normal);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    /* ================= BARRA SUPERIOR FLOTANTE ================= */
+    #topbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      background: var(--bar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-bar);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    #topbar::-webkit-scrollbar { display: none; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 6px 0 4px;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-normal);
+      white-space: nowrap;
+    }
+    .brand svg {
+      width: 18px;
+      height: 18px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border-subtle);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      color: var(--text-normal);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-surface-hover);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+    .btn-icon {
+      width: 30px;
+      padding: 0;
+    }
+    .btn svg {
+      width: 15px;
+      height: 15px;
+      stroke-width: 2;
+      flex-shrink: 0;
+    }
+
+    /* ================= BARRA INFERIOR DE ZOOM ================= */
+    #zoom-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 950;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 6px;
+      background: var(--bar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: var(--shadow-zoom);
+    }
+
+    #zoom-indicator {
+      min-width: 50px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: background 0.14s, color 0.14s;
+    }
+    #zoom-indicator:hover {
+      background: var(--bg-surface-hover);
+      color: var(--text-normal);
+    }
+
+    /* ================= BARRA CONTEXTUAL DE SELECCIÓN ================= */
+    #selection-toolbar {
+      position: fixed;
+      max-width: calc(100vw - 16px);
+      flex-wrap: wrap;
+      justify-content: center;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      box-shadow: var(--shadow-toolbar);
+      transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s;
+    }
+    #selection-toolbar.visible {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .color-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .color-swatch:hover {
+      transform: scale(1.15);
+    }
+    .color-swatch.active {
+      border-color: var(--swatch-active);
+      transform: scale(1.12);
+    }
+    .color-swatch[data-color=""] {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+    .color-swatch[data-color=""]::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      background: linear-gradient(135deg, transparent 45%, var(--text-muted) 46%, var(--text-muted) 54%, transparent 55%);
+      border-radius: 50%;
+    }
+
+    #edge-controls {
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    #edge-controls.visible {
+      display: flex;
+    }
+
+    /* ================= LIENZO INFINITO ================= */
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: grab;
+      background-color: var(--bg-primary);
+      background-image: radial-gradient(circle, var(--grid-dot) 1.25px, transparent 1.25px);
+      background-size: 24px 24px;
+      touch-action: none;
+    }
+    #viewport.panning {
+      cursor: grabbing;
+    }
+    #viewport.space-ready {
+      cursor: grab;
+    }
+
+    /* Caja de selección múltiple (Marquee) */
+    #marquee-box {
+      position: fixed;
+      border: 1.5px solid var(--accent);
+      background: rgba(127, 109, 242, 0.14);
+      border-radius: 4px;
+      pointer-events: none;
+      z-index: 900;
+      display: none;
+    }
+
+    /* Zona visual de arrastrar y soltar archivos */
+    #drop-overlay {
+      position: fixed;
+      inset: 14px;
+      z-index: 2500;
+      border: 2px dashed var(--accent);
+      border-radius: 16px;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--text-normal);
+      font-size: 16px;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    #drop-overlay.active {
+      display: flex;
+    }
+
+    #world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* Capa SVG para Edges */
+    #edges-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .edge-group {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18px;
+      stroke-linecap: round;
+    }
+    .edge-path {
+      fill: none;
+      stroke: #6e6e6e;
+      stroke-width: 2.25px;
+      stroke-linecap: round;
+      transition: stroke 0.15s, stroke-width 0.15s;
+    }
+    .edge-group:hover .edge-path {
+      stroke: var(--text-normal);
+      stroke-width: 2.75px;
+    }
+    .edge-group.selected .edge-path {
+      stroke: var(--accent);
+      stroke-width: 3px;
+    }
+
+    #temp-edge {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      stroke-dasharray: 6 4;
+      pointer-events: none;
+    }
+
+    /* Etiquetas HTML sobre aristas */
+    #edge-labels-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 15;
+      pointer-events: none;
+    }
+    .edge-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-normal);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      pointer-events: auto;
+      cursor: pointer;
+      box-shadow: var(--shadow-label);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .edge-label.selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .edge-label-input {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: var(--bg-secondary);
+      border: 1.5px solid var(--accent);
+      color: var(--text-normal);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      outline: none;
+      min-width: 120px;
+      text-align: center;
+      z-index: 50;
+      pointer-events: auto;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* ================= NODOS (TARJETAS, GRUPOS, ENLACES, ARCHIVOS) ================= */
+    #nodes-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 10;
+    }
+
+    .canvas-node {
+      position: absolute;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: var(--shadow-node);
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.14s, border-color 0.14s;
+    }
+    .canvas-node:hover {
+      border-color: var(--border-strong);
+    }
+    .canvas-node.selected {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow-node-sel);
+    }
+
+    /* Nodo tipo GROUP */
+    .canvas-node.node-group {
+      z-index: 1;
+      background: var(--group-bg);
+      border: 1.5px dashed var(--group-border);
+      box-shadow: none;
+    }
+    .canvas-node.node-group.selected {
+      border-style: solid;
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .group-header {
+      position: absolute;
+      top: -29px;
+      left: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: var(--group-header-bg);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-normal);
+      cursor: grab;
+      max-width: 100%;
+    }
+    .group-label-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .group-label-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-normal);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      width: 180px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Contenido de nodos normales */
+    .node-body {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      padding: 12px 14px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      word-wrap: break-word;
+      cursor: grab;
+      border-radius: 8px;
+    }
+    .node-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .node-body::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 4px;
+    }
+
+    .canvas-node.editing .node-body {
+      cursor: text;
+      padding: 0;
+    }
+
+    .node-editor {
+      width: 100%;
+      height: 100%;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text-normal);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Renderizado Markdown ligero */
+    .md-content {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-normal);
+    }
+    .md-content > *:first-child { margin-top: 0; }
+    .md-content > *:last-child { margin-bottom: 0; }
+    .md-content h1 { font-size: 1.32em; font-weight: 700; margin: 0.25em 0 0.4em; color: var(--md-h1); }
+    .md-content h2 { font-size: 1.16em; font-weight: 600; margin: 0.25em 0 0.35em; color: var(--md-h2); }
+    .md-content h3 { font-size: 1.04em; font-weight: 600; margin: 0.2em 0 0.3em; color: var(--md-h3); }
+    .md-content p { margin: 0.32em 0; }
+    .md-content ul { padding-left: 1.25em; margin: 0.32em 0; }
+    .md-content li { margin: 0.15em 0; }
+    .md-content code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+      background: var(--code-bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--code-color);
+    }
+    .md-content blockquote {
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+      color: var(--text-muted);
+      margin: 0.4em 0;
+    }
+    .md-content a {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+    .md-task {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 0.2em 0;
+    }
+    .md-task input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .md-task.done span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .md-placeholder {
+      color: var(--text-faint);
+      font-style: italic;
+    }
+
+    /* Nodos File y Link */
+    .special-node-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(127, 109, 242, 0.18);
+      color: var(--badge-color);
+      margin-bottom: 8px;
+    }
+    .special-node-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--strong);
+      word-break: break-all;
+      margin-bottom: 4px;
+    }
+    .special-node-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+    .special-node-link {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--accent-hover);
+      text-decoration: none;
+    }
+    .special-node-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Puntos de anclaje (Handles) en los 4 lados */
+    .node-handle {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 2px solid var(--accent);
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+      transition: opacity 0.14s, transform 0.14s, background 0.14s;
+      z-index: 20;
+      cursor: crosshair;
+    }
+    .canvas-node:hover .node-handle,
+    .canvas-node.selected .node-handle,
+    body.is-connecting .node-handle {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .node-handle:hover {
+      background: var(--accent);
+      transform: translate(-50%, -50%) scale(1.3) !important;
+    }
+    .node-handle[data-side="top"]    { top: 0; left: 50%; }
+    .node-handle[data-side="right"]  { top: 50%; left: 100%; }
+    .node-handle[data-side="bottom"] { top: 100%; left: 50%; }
+    .node-handle[data-side="left"]   { top: 50%; left: 0; }
+
+    /* Manija de redimensionado (esquina inferior derecha) */
+    .resize-handle {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 15px;
+      height: 15px;
+      cursor: nwse-resize;
+      opacity: 0;
+      transition: opacity 0.14s;
+      z-index: 21;
+    }
+    .resize-handle::after {
+      content: "";
+      position: absolute;
+      right: 3px;
+      bottom: 3px;
+      width: 6px;
+      height: 6px;
+      border-right: 2px solid var(--text-muted);
+      border-bottom: 2px solid var(--text-muted);
+      border-bottom-right-radius: 2px;
+    }
+    .canvas-node:hover .resize-handle,
+    .canvas-node.selected .resize-handle {
+      opacity: 1;
+    }
+
+    /* ================= MODALES Y TOAST ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-modal);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      font-size: 15.5px;
+      font-weight: 600;
+    }
+    .modal-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-normal);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 14px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .modal-input:focus {
+      border-color: var(--accent);
+    }
+
+    .shortcut-list {
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+    }
+    .shortcut-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .shortcut-item:last-child { border-bottom: none; }
+    kbd {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-normal);
+    }
+
+    #toast {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-normal);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 1500;
+      box-shadow: var(--shadow-toast);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= NUEVOS ELEMENTOS ================= */
+    .btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .theme-icon-sun { display: none; }
+    :root[data-theme="dark"] .theme-icon-sun { display: block; }
+    :root[data-theme="dark"] .theme-icon-moon { display: none; }
+
+    #align-controls {
+      display: none;
+      position: relative;
+    }
+    #align-controls.visible { display: inline-flex; }
+    #align-menu {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      align-items: center;
+      gap: 2px;
+      padding: 5px;
+      background: var(--bar-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: var(--shadow-toolbar);
+    }
+    #align-menu.open { display: flex; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-normal);
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    /* Listas y tablas en Markdown */
+    .md-li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 0.15em 0;
+    }
+    .md-marker {
+      flex-shrink: 0;
+      min-width: 1.1em;
+      text-align: right;
+      color: var(--text-muted);
+    }
+    .md-hr {
+      border: none;
+      border-top: 1px solid var(--border-strong);
+      margin: 0.6em 0;
+    }
+    .md-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.4em 0;
+      font-size: 0.93em;
+      table-layout: auto;
+    }
+    .md-table th, .md-table td {
+      border: 1px solid var(--border-strong);
+      padding: 3px 8px;
+      word-break: break-word;
+    }
+    .md-table th {
+      background: var(--bg-surface-hover);
+      font-weight: 600;
+    }
+
+    @media (max-width: 820px) {
+      .hide-mobile { display: none; }
+      #topbar { padding: 5px 8px; gap: 4px; }
+      #zoom-bar { bottom: 12px; right: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de herramientas superior flotante -->
+  <header id="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+        <polyline points="2 17 12 22 22 17"></polyline>
+        <polyline points="2 12 12 17 22 12"></polyline>
+      </svg>
+      <span class="hide-mobile">Canvas</span>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Creación rápida de nodos -->
+    <button class="btn" id="btn-add-card" title="Añadir tarjeta de texto">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>+ Tarjeta</span>
+    </button>
+
+    <button class="btn" id="btn-add-group" title="Añadir grupo contenedor">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="4 3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>+ Grupo</span>
+    </button>
+
+    <button class="btn" id="btn-add-link" title="Añadir tarjeta de enlace web">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+      <span>+ Enlace</span>
+    </button>
+
+    <div class="divider"></div>
+
+    <!-- Importar y Exportar -->
+    <button class="btn" id="btn-import" title="Importar archivo .canvas o .json">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <span>Importar</span>
+    </button>
+    <input type="file" id="file-input" accept=".canvas,.json" hidden />
+
+    <button class="btn btn-primary" id="btn-export" title="Descargar como archivo .canvas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Exportar .canvas</span>
+    </button>
+
+    <button class="btn" id="btn-export-png" title="Exportar todo el gráfico como imagen PNG (2x)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      <span>Exportar PNG</span>
+    </button>
+
+    <div class="divider"></div>
+
+    <!-- Historial y Limpieza -->
+    <button class="btn btn-icon" id="btn-undo" title="Deshacer (Ctrl+Z)" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+    </button>
+    <button class="btn btn-icon" id="btn-redo" title="Rehacer (Ctrl+Y)" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+    </button>
+
+    <button class="btn btn-icon" id="btn-clear" title="Limpiar lienzo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+    </button>
+
+    <button class="btn btn-icon" id="btn-theme" title="Cambiar tema claro / oscuro">
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+    </button>
+
+    <button class="btn btn-icon" id="btn-help" title="Atajos y ayuda">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </button>
+  </header>
+
+  <!-- Barra inferior derecha de Zoom -->
+  <div id="zoom-bar">
+    <button class="btn btn-icon" id="btn-zoom-out" title="Alejar (-)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <span id="zoom-indicator" title="Clic para restablecer zoom a 100%">100%</span>
+    <button class="btn btn-icon" id="btn-zoom-in" title="Acercar (+)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
+    <div class="divider"></div>
+    <button class="btn btn-icon" id="btn-fit" title="Ajustar vista a todo el contenido">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+    </button>
+    <button class="btn btn-icon" id="btn-snap" title="Ajustar a la grilla (mantén Alt al arrastrar para invertirlo)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+    </button>
+  </div>
+
+  <!-- Barra contextual al seleccionar nodos o conexiones -->
+  <div id="selection-toolbar">
+    <button class="color-swatch" data-color="" title="Sin color"></button>
+    <button class="color-swatch" data-color="1" style="background: var(--c-1);" title="Rojo (1)"></button>
+    <button class="color-swatch" data-color="2" style="background: var(--c-2);" title="Naranja (2)"></button>
+    <button class="color-swatch" data-color="3" style="background: var(--c-3);" title="Amarillo (3)"></button>
+    <button class="color-swatch" data-color="4" style="background: var(--c-4);" title="Verde (4)"></button>
+    <button class="color-swatch" data-color="5" style="background: var(--c-5);" title="Cian (5)"></button>
+    <button class="color-swatch" data-color="6" style="background: var(--c-6);" title="Púrpura (6)"></button>
+
+    <div id="edge-controls">
+      <div class="divider"></div>
+      <button class="btn btn-icon" id="btn-edge-arrow-toggle" title="Alternar dirección de flechas (→ / ↔ / —)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+    <button class="btn" id="btn-edit-selected" title="Editar texto o etiqueta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Editar</span>
+    </button>
+    <button class="btn btn-icon" id="btn-duplicate-selected" title="Duplicar selección (Ctrl+D)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    </button>
+
+    <div id="align-controls">
+      <button class="btn btn-icon" id="btn-align-toggle" title="Alinear y distribuir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="3" x2="4" y2="21"/><rect x="7" y="6" width="13" height="4" rx="1"/><rect x="7" y="14" width="8" height="4" rx="1"/></svg>
+      </button>
+      <div id="align-menu">
+        <button class="btn btn-icon" data-align="left" title="Alinear a la izquierda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="3" x2="4" y2="21"/><rect x="7" y="6" width="13" height="4" rx="1"/><rect x="7" y="14" width="8" height="4" rx="1"/></svg></button>
+        <button class="btn btn-icon" data-align="hcenter" title="Centrar horizontalmente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="12" y1="3" x2="12" y2="21"/><rect x="5" y="6" width="14" height="4" rx="1"/><rect x="8" y="14" width="8" height="4" rx="1"/></svg></button>
+        <button class="btn btn-icon" data-align="right" title="Alinear a la derecha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="20" y1="3" x2="20" y2="21"/><rect x="4" y="6" width="13" height="4" rx="1"/><rect x="9" y="14" width="8" height="4" rx="1"/></svg></button>
+        <div class="divider"></div>
+        <button class="btn btn-icon" data-align="top" title="Alinear arriba"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="4" x2="21" y2="4"/><rect x="6" y="7" width="4" height="13" rx="1"/><rect x="14" y="7" width="4" height="8" rx="1"/></svg></button>
+        <button class="btn btn-icon" data-align="vcenter" title="Centrar verticalmente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="12" x2="21" y2="12"/><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="8" width="4" height="8" rx="1"/></svg></button>
+        <button class="btn btn-icon" data-align="bottom" title="Alinear abajo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="20" x2="21" y2="20"/><rect x="6" y="4" width="4" height="13" rx="1"/><rect x="14" y="9" width="4" height="8" rx="1"/></svg></button>
+        <div class="divider"></div>
+        <button class="btn btn-icon" data-align="dist-h" title="Distribuir horizontalmente (3 o más)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="4" y1="3" x2="4" y2="21"/><line x1="20" y1="3" x2="20" y2="21"/><rect x="9" y="8" width="6" height="8" rx="1"/></svg></button>
+        <button class="btn btn-icon" data-align="dist-v" title="Distribuir verticalmente (3 o más)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="3" y1="4" x2="21" y2="4"/><line x1="3" y1="20" x2="21" y2="20"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button>
+      </div>
+    </div>
+
+    <button class="btn" id="btn-delete-selected" style="color: var(--c-1);" title="Eliminar selección (Supr)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+    </button>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast"></div>
+
+  <!-- Caja de selección múltiple -->
+  <div id="marquee-box"></div>
+
+  <!-- Overlay de Drag & Drop de archivos -->
+  <div id="drop-overlay">
+    <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#7f6df2" stroke-width="2">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+    <span>Suelta tu archivo .canvas o .json aquí</span>
+  </div>
+
+  <!-- Lienzo Infinito -->
+  <main id="viewport">
+    <div id="world">
+      <svg id="edges-layer">
+        <defs>
+          <!-- Flechas de destino (marker-end) -->
+          <marker id="arrowhead-end" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#6e6e6e"></path>
+          </marker>
+          <marker id="arrowhead-end-selected" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#7f6df2"></path>
+          </marker>
+          <marker id="arrowhead-end-1" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#fb464c"></path></marker>
+          <marker id="arrowhead-end-2" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#e9973f"></path></marker>
+          <marker id="arrowhead-end-3" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#e0de71"></path></marker>
+          <marker id="arrowhead-end-4" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#44cf6e"></path></marker>
+          <marker id="arrowhead-end-5" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#53dfdd"></path></marker>
+          <marker id="arrowhead-end-6" markerWidth="10" markerHeight="8" refX="8.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 0 0.8 L 9 4 L 0 7.2 L 2.2 4 Z" fill="#a882ff"></path></marker>
+
+          <!-- Flechas de origen (marker-start) -->
+          <marker id="arrowhead-start" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#6e6e6e"></path>
+          </marker>
+          <marker id="arrowhead-start-selected" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth">
+            <path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#7f6df2"></path>
+          </marker>
+          <marker id="arrowhead-start-1" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#fb464c"></path></marker>
+          <marker id="arrowhead-start-2" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#e9973f"></path></marker>
+          <marker id="arrowhead-start-3" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#e0de71"></path></marker>
+          <marker id="arrowhead-start-4" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#44cf6e"></path></marker>
+          <marker id="arrowhead-start-5" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#53dfdd"></path></marker>
+          <marker id="arrowhead-start-6" markerWidth="10" markerHeight="8" refX="1.5" refY="4" orient="auto" markerUnits="strokeWidth"><path d="M 10 0.8 L 1 4 L 10 7.2 L 7.8 4 Z" fill="#a882ff"></path></marker>
+        </defs>
+        <g id="edges-container"></g>
+        <path id="temp-edge" d="" style="display:none;"></path>
+      </svg>
+
+      <div id="nodes-layer"></div>
+      <div id="edge-labels-layer"></div>
+    </div>
+  </main>
+
+  <!-- Modal para añadir o editar Enlace -->
+  <div id="link-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 id="link-modal-title">Añadir tarjeta de enlace</h2>
+        <button class="btn btn-icon" id="btn-close-link-modal">✕</button>
+      </div>
+      <input type="url" id="link-url-input" class="modal-input" placeholder="https://ejemplo.com" />
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" id="btn-cancel-link">Cancelar</button>
+        <button class="btn btn-primary" id="btn-save-link">Guardar enlace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal para elegir nombre de archivo al exportar -->
+  <div id="filename-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header">
+        <h2 id="filename-modal-title">Exportar archivo</h2>
+        <button class="btn btn-icon" id="btn-close-filename-modal">✕</button>
+      </div>
+      <label for="filename-input" style="display:block; font-size:12.5px; color:var(--text-muted); margin-bottom:6px;">Nombre del archivo</label>
+      <div style="display:flex; align-items:center; gap:6px; margin-bottom:14px;">
+        <input type="text" id="filename-input" class="modal-input" style="margin-bottom:0; flex:1;" placeholder="mi-canvas" autocomplete="off" spellcheck="false" />
+        <span id="filename-ext" style="font-family:'JetBrains Mono', monospace; font-size:13px; color:var(--text-muted);">.canvas</span>
+      </div>
+      <div id="png-options" style="display:none; flex-direction:column; gap:9px; margin-bottom:16px;">
+        <label class="check-row"><input type="checkbox" id="png-transparent" /> Fondo transparente</label>
+        <label class="check-row" id="png-selection-row"><input type="checkbox" id="png-only-selection" /> Exportar solo la selección</label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" id="btn-cancel-filename">Cancelar</button>
+        <button class="btn btn-primary" id="btn-confirm-filename">Exportar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ayuda -->
+  <div id="help-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Atajos y Controles de Canvas</h2>
+        <button class="btn btn-icon" id="btn-close-help">✕</button>
+      </div>
+      <div class="shortcut-list">
+        <div class="shortcut-item"><span>Crear tarjeta de texto</span><kbd>Doble clic en lienzo</kbd></div>
+        <div class="shortcut-item"><span>Editar tarjeta / grupo / línea</span><kbd>Doble clic en elemento</kbd></div>
+        <div class="shortcut-item"><span>Guardar edición de texto</span><kbd>Ctrl + Enter</kbd> / <kbd>Esc</kbd></div>
+        <div class="shortcut-item"><span>Mover lienzo (Paneo)</span><kbd>Arrastrar fondo</kbd> / <kbd>Espacio + Arrastrar</kbd></div>
+        <div class="shortcut-item"><span>Selección múltiple</span><kbd>Shift + Clic</kbd> / <kbd>Shift + Arrastrar caja</kbd></div>
+        <div class="shortcut-item"><span>Zoom centrado en cursor</span><kbd>Rueda del ratón</kbd></div>
+        <div class="shortcut-item"><span>Conectar nodos</span><kbd>Arrastrar punto lateral</kbd></div>
+        <div class="shortcut-item"><span>Eliminar selección</span><kbd>Supr</kbd> / <kbd>Backspace</kbd></div>
+        <div class="shortcut-item"><span>Deshacer / Rehacer</span><kbd>Ctrl + Z</kbd> / <kbd>Ctrl + Y</kbd></div>
+        <div class="shortcut-item"><span>Copiar / Cortar / Pegar</span><kbd>Ctrl + C</kbd> / <kbd>X</kbd> / <kbd>V</kbd></div>
+        <div class="shortcut-item"><span>Duplicar selección</span><kbd>Ctrl + D</kbd></div>
+        <div class="shortcut-item"><span>Seleccionar todo</span><kbd>Ctrl + A</kbd></div>
+        <div class="shortcut-item"><span>Exportar .canvas</span><kbd>Ctrl + S</kbd></div>
+        <div class="shortcut-item"><span>Invertir ajuste a grilla al arrastrar</span><kbd>Alt</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmación para Limpiar -->
+  <div id="confirm-modal" class="modal-backdrop">
+    <div class="modal-card" style="max-width: 380px;">
+      <div class="modal-header">
+        <h2>¿Limpiar todo el lienzo?</h2>
+      </div>
+      <p style="color: var(--text-muted); font-size: 13.5px; margin-bottom: 18px;">
+        Se eliminarán todos los nodos y conexiones actuales. Podrás revertirlo con Deshacer (Ctrl+Z).
+      </p>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button class="btn" id="btn-cancel-clear">Cancelar</button>
+        <button class="btn" id="btn-confirm-clear" style="background: var(--c-1); color: #fff;">Limpiar lienzo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ==========================================================================
+         ESTADO GLOBAL Y CONSTANTES
+         ========================================================================== */
+      const STORAGE_KEY = 'obsidian_canvas_studio_v2';
+      const COLOR_MAP = {
+        '1': '#fb464c',
+        '2': '#e9973f',
+        '3': '#e0de71',
+        '4': '#44cf6e',
+        '5': '#53dfdd',
+        '6': '#a882ff'
+      };
+
+      // Documento JSON Canvas estándar
+      let doc = {
+        nodes: [],
+        edges: []
+      };
+
+      let currentFileName = 'obsidian-canvas.canvas';
+
+      // Preferencias de interfaz (tema y ajuste a grilla)
+      const PREFS_KEY = 'obsidian_canvas_studio_prefs';
+      const prefs = { theme: 'light', snap: false };
+      try {
+        Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}'));
+      } catch (e) { /* ignorar */ }
+      if (prefs.theme !== 'dark') prefs.theme = 'light';
+      function savePrefs() {
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch (e) { /* ignorar */ }
+      }
+      const GRID_SIZE = 24;
+      function snapGrid(v) { return Math.round(v / GRID_SIZE) * GRID_SIZE; }
+
+      // Estado de cámara / viewport
+      let view = {
+        x: 0,
+        y: 0,
+        scale: 1
+      };
+
+      // Selección múltiple de nodos y selección de arista
+      let selectedNodeIds = new Set();
+      let selectedEdgeId = null;
+      let editingId = null;
+      let editingLinkNodeId = null;
+
+      // Historial Undo / Redo
+      const history = {
+        past: [],
+        future: [],
+        max: 60
+      };
+
+      // Interacción activa
+      let interaction = null;
+      let spacePressed = false;
+      let dragCounter = 0;
+
+      /* ==========================================================================
+         REFERENCIAS AL DOM
+         ========================================================================== */
+      const viewportEl = document.getElementById('viewport');
+      const worldEl = document.getElementById('world');
+      const nodesLayerEl = document.getElementById('nodes-layer');
+      const edgesContainerEl = document.getElementById('edges-container');
+      const edgeLabelsLayerEl = document.getElementById('edge-labels-layer');
+      const tempEdgeEl = document.getElementById('temp-edge');
+      const zoomIndicatorEl = document.getElementById('zoom-indicator');
+      const selectionToolbarEl = document.getElementById('selection-toolbar');
+      const edgeControlsEl = document.getElementById('edge-controls');
+      const marqueeBoxEl = document.getElementById('marquee-box');
+      const dropOverlayEl = document.getElementById('drop-overlay');
+      const toastEl = document.getElementById('toast');
+
+      /* ==========================================================================
+         UTILIDADES GENERALES
+         ========================================================================== */
+      function generateId() {
+        const chars = '0123456789abcdef';
+        let id = '';
+        for (let i = 0; i < 16; i++) {
+          id += chars[Math.floor(Math.random() * 16)];
+        }
+        return id;
+      }
+
+      function resolveColor(colorVal) {
+        if (!colorVal) return null;
+        if (COLOR_MAP[colorVal]) return COLOR_MAP[colorVal];
+        return colorVal;
+      }
+
+      function hexToRgba(hex, alpha) {
+        if (!hex || !hex.startsWith('#')) return null;
+        let c = hex.substring(1);
+        if (c.length === 3) c = c.split('').map(x => x + x).join('');
+        const num = parseInt(c, 16);
+        if (isNaN(num)) return null;
+        const r = (num >> 16) & 255;
+        const g = (num >> 8) & 255;
+        const b = num & 255;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      function screenToWorld(clientX, clientY) {
+        const rect = viewportEl.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left - view.x) / view.scale,
+          y: (clientY - rect.top - view.y) / view.scale
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ==========================================================================
+         PARSER LIGERO DE MARKDOWN PARA TARJETAS
+         ========================================================================== */
+      function splitTableRow(line) {
+        let s = line.trim();
+        if (s.startsWith('|')) s = s.slice(1);
+        if (s.endsWith('|')) s = s.slice(0, -1);
+        return s.split('|').map(c => c.trim());
+      }
+
+      function indentLevel(ws) {
+        return Math.min(4, Math.floor(ws.replace(/\t/g, '  ').length / 2));
+      }
+
+      // Parser de bloques compartido por la vista en pantalla y la exportación a PNG
+      function parseMarkdownBlocks(rawText) {
+        const lines = rawText.split('\n');
+        const blocks = [];
+
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          // Tablas: encabezado + línea separadora (---|---)
+          if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].includes('-')) {
+            const sepCells = splitTableRow(lines[i + 1]);
+            if (sepCells.length > 0 && sepCells.every(c => /^:?-+:?$/.test(c))) {
+              const aligns = sepCells.map(c => (c.startsWith(':') && c.endsWith(':')) ? 'center' : (c.endsWith(':') ? 'right' : 'left'));
+              const header = splitTableRow(trimmed);
+              const rows = [];
+              let j = i + 2;
+              while (j < lines.length && lines[j].trim().startsWith('|')) {
+                rows.push(splitTableRow(lines[j]));
+                j++;
+              }
+              blocks.push({ type: 'table', header, aligns, rows });
+              i = j - 1;
+              continue;
+            }
+          }
+
+          const taskMatch = line.match(/^(\s*)[-*]\s+\[([ xX])\]\s+(.*)$/);
+          if (taskMatch) {
+            blocks.push({ type: 'task', level: indentLevel(taskMatch[1]), checked: taskMatch[2].toLowerCase() === 'x', text: taskMatch[3], lineIdx: i });
+            continue;
+          }
+
+          const ulMatch = line.match(/^(\s*)[-*]\s+(.*)$/);
+          if (ulMatch) {
+            blocks.push({ type: 'ul', level: indentLevel(ulMatch[1]), text: ulMatch[2] });
+            continue;
+          }
+
+          const olMatch = line.match(/^(\s*)(\d+)[.)]\s+(.*)$/);
+          if (olMatch) {
+            blocks.push({ type: 'ol', level: indentLevel(olMatch[1]), num: olMatch[2], text: olMatch[3] });
+            continue;
+          }
+
+          if (/^(-{3,}|\*{3,}|_{3,})$/.test(trimmed)) {
+            blocks.push({ type: 'hr' });
+          } else if (trimmed.startsWith('### ')) {
+            blocks.push({ type: 'h3', text: trimmed.slice(4) });
+          } else if (trimmed.startsWith('## ')) {
+            blocks.push({ type: 'h2', text: trimmed.slice(3) });
+          } else if (trimmed.startsWith('# ')) {
+            blocks.push({ type: 'h1', text: trimmed.slice(2) });
+          } else if (trimmed.startsWith('> ')) {
+            blocks.push({ type: 'quote', text: trimmed.slice(2) });
+          } else if (trimmed === '') {
+            blocks.push({ type: 'blank' });
+          } else {
+            blocks.push({ type: 'p', text: line });
+          }
+        }
+        return blocks;
+      }
+
+      function renderMarkdown(rawText, nodeId) {
+        if (!rawText || !rawText.trim()) {
+          return '<div class="md-placeholder">Doble clic para escribir...</div>';
+        }
+
+        let html = '';
+        parseMarkdownBlocks(rawText).forEach(b => {
+          switch (b.type) {
+            case 'task':
+              html += `<div class="md-task ${b.checked ? 'done' : ''}" style="margin-left:${b.level * 18}px">
+                <input type="checkbox" data-node-id="${nodeId}" data-line="${b.lineIdx}" ${b.checked ? 'checked' : ''} />
+                <span>${formatInlineMd(b.text)}</span>
+              </div>`;
+              break;
+            case 'ul':
+              html += `<div class="md-li" style="padding-left:${b.level * 18 + 4}px"><span class="md-marker">${b.level % 2 ? '◦' : '•'}</span><span>${formatInlineMd(b.text)}</span></div>`;
+              break;
+            case 'ol':
+              html += `<div class="md-li" style="padding-left:${b.level * 18 + 4}px"><span class="md-marker">${escapeHtml(b.num)}.</span><span>${formatInlineMd(b.text)}</span></div>`;
+              break;
+            case 'h1': html += `<h1>${formatInlineMd(b.text)}</h1>`; break;
+            case 'h2': html += `<h2>${formatInlineMd(b.text)}</h2>`; break;
+            case 'h3': html += `<h3>${formatInlineMd(b.text)}</h3>`; break;
+            case 'quote': html += `<blockquote>${formatInlineMd(b.text)}</blockquote>`; break;
+            case 'hr': html += '<hr class="md-hr" />'; break;
+            case 'blank': html += '<div style="height: 8px;"></div>'; break;
+            case 'table': {
+              const cols = Math.max(b.header.length, ...b.rows.map(r => r.length));
+              const cell = (tag, txt, c) => `<${tag} style="text-align:${b.aligns[c] || 'left'}">${formatInlineMd(txt || '')}</${tag}>`;
+              let t = '<table class="md-table"><thead><tr>';
+              for (let c = 0; c < cols; c++) t += cell('th', b.header[c], c);
+              t += '</tr></thead><tbody>';
+              b.rows.forEach(r => {
+                t += '<tr>';
+                for (let c = 0; c < cols; c++) t += cell('td', r[c], c);
+                t += '</tr>';
+              });
+              html += t + '</tbody></table>';
+              break;
+            }
+            default:
+              html += `<p>${formatInlineMd(b.text)}</p>`;
+          }
+        });
+        return html;
+      }
+
+      function formatInlineMd(text) {
+        let s = escapeHtml(text);
+        s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+        s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        s = s.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+        s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+        return s;
+      }
+
+      /* ==========================================================================
+         HISTORIAL (UNDO / REDO) Y PERSISTENCIA EN LOCALSTORAGE
+         ========================================================================== */
+      function pushHistory() {
+        history.past.push(JSON.stringify(doc));
+        if (history.past.length > history.max) history.past.shift();
+        history.future = [];
+        updateHistoryButtons();
+      }
+
+      function undo() {
+        if (!history.past.length) return;
+        history.future.push(JSON.stringify(doc));
+        doc = JSON.parse(history.past.pop());
+        clearSelection();
+        renderAll();
+        saveToLocalStorage();
+        updateHistoryButtons();
+        showToast('Deshecho');
+      }
+
+      function redo() {
+        if (!history.future.length) return;
+        history.past.push(JSON.stringify(doc));
+        doc = JSON.parse(history.future.pop());
+        clearSelection();
+        renderAll();
+        saveToLocalStorage();
+        updateHistoryButtons();
+        showToast('Rehecho');
+      }
+
+      function updateHistoryButtons() {
+        document.getElementById('btn-undo').disabled = history.past.length === 0;
+        document.getElementById('btn-redo').disabled = history.future.length === 0;
+      }
+
+      function saveToLocalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            doc,
+            view,
+            fileName: currentFileName
+          }));
+        } catch (e) {
+          // Ignorar errores de cuota
+        }
+      }
+
+      function createWelcomeCanvas() {
+        const g1 = generateId();
+        const n1 = generateId();
+        const n2 = generateId();
+        const n3 = generateId();
+        const n4 = generateId();
+
+        doc = {
+          nodes: [
+            {
+              id: g1,
+              type: 'group',
+              label: 'Arquitectura del Proyecto',
+              x: -380,
+              y: -230,
+              width: 780,
+              height: 460,
+              color: '6'
+            },
+            {
+              id: n1,
+              type: 'text',
+              text: '# Obsidian Canvas Studio\nEditor compatible con el estándar abierto **JSON Canvas** (`.canvas`).\n\n- **Doble clic** en el fondo para crear tarjeta\n- **Arrastra** puntos laterales para conectar',
+              x: -340,
+              y: -160,
+              width: 310,
+              height: 195,
+              color: '6'
+            },
+            {
+              id: n2,
+              type: 'text',
+              text: '## Markdown y Tareas\nHaz **doble clic** en una tarjeta para editar:\n\n- [x] Títulos, **negritas**, *cursivas* y `código`\n- [x] Exportar e importar `.canvas`\n- [ ] Exportar todo el gráfico a **PNG**',
+              x: 60,
+              y: -160,
+              width: 300,
+              height: 195,
+              color: '4'
+            },
+            {
+              id: n3,
+              type: 'text',
+              text: '### Grupos y Selección\nArrastra el título del **Grupo** para mover todas las tarjetas contenidas a la vez.',
+              x: -340,
+              y: 85,
+              width: 310,
+              height: 110,
+              color: '5'
+            },
+            {
+              id: n4,
+              type: 'link',
+              url: 'https://jsoncanvas.org',
+              x: 60,
+              y: 85,
+              width: 300,
+              height: 110,
+              color: '2'
+            }
+          ],
+          edges: [
+            {
+              id: generateId(),
+              fromNode: n1,
+              fromSide: 'right',
+              toNode: n2,
+              toSide: 'left',
+              label: 'flujo principal'
+            },
+            {
+              id: generateId(),
+              fromNode: n1,
+              fromSide: 'bottom',
+              toNode: n3,
+              toSide: 'top',
+              color: '5'
+            },
+            {
+              id: generateId(),
+              fromNode: n2,
+              fromSide: 'bottom',
+              toNode: n4,
+              toSide: 'top',
+              color: '2',
+              label: 'especificación'
+            }
+          ]
+        };
+      }
+
+      /* ==========================================================================
+         TRANSFORMACIÓN DEL VIEWPORT (PAN & ZOOM)
+         ========================================================================== */
+      function applyViewportTransform() {
+        worldEl.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+
+        const gridSize = 24 * view.scale;
+        viewportEl.style.backgroundSize = `${gridSize}px ${gridSize}px`;
+        viewportEl.style.backgroundPosition = `${view.x}px ${view.y}px`;
+
+        zoomIndicatorEl.textContent = `${Math.round(view.scale * 100)}%`;
+      }
+
+      function zoomAt(clientX, clientY, factor) {
+        const rect = viewportEl.getBoundingClientRect();
+        const mouseX = clientX - rect.left;
+        const mouseY = clientY - rect.top;
+
+        const newScale = Math.min(3, Math.max(0.15, view.scale * factor));
+        const scaleRatio = newScale / view.scale;
+
+        view.x = mouseX - (mouseX - view.x) * scaleRatio;
+        view.y = mouseY - (mouseY - view.y) * scaleRatio;
+        view.scale = newScale;
+
+        applyViewportTransform();
+        saveToLocalStorage();
+      }
+
+      function fitToScreen() {
+        if (!doc.nodes.length) {
+          view = { x: window.innerWidth / 2, y: window.innerHeight / 2, scale: 1 };
+          applyViewportTransform();
+          return;
+        }
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        doc.nodes.forEach(n => {
+          minX = Math.min(minX, n.x);
+          minY = Math.min(minY, n.y - (n.type === 'group' ? 32 : 0));
+          maxX = Math.max(maxX, n.x + n.width);
+          maxY = Math.max(maxY, n.y + n.height);
+        });
+
+        const padding = 85;
+        const contentW = Math.max(100, maxX - minX);
+        const contentH = Math.max(100, maxY - minY);
+
+        const availW = window.innerWidth - padding * 2;
+        const availH = window.innerHeight - padding * 2;
+
+        const targetScale = Math.min(1.2, Math.max(0.2, Math.min(availW / contentW, availH / contentH)));
+        const centerX = (minX + maxX) / 2;
+        const centerY = (minY + maxY) / 2;
+
+        view.scale = targetScale;
+        view.x = window.innerWidth / 2 - centerX * targetScale;
+        view.y = window.innerHeight / 2 - centerY * targetScale;
+
+        applyViewportTransform();
+        saveToLocalStorage();
+      }
+
+      /* ==========================================================================
+         GEOMETRÍA DE CONEXIONES (CURVAS BÉZIER CÚBICAS)
+         ========================================================================== */
+      function getAnchorPoint(node, side) {
+        switch (side) {
+          case 'top':    return { x: node.x + node.width / 2, y: node.y };
+          case 'right':  return { x: node.x + node.width,     y: node.y + node.height / 2 };
+          case 'bottom': return { x: node.x + node.width / 2, y: node.y + node.height };
+          case 'left':   return { x: node.x,                  y: node.y + node.height / 2 };
+          default:       return { x: node.x + node.width / 2, y: node.y + node.height / 2 };
+        }
+      }
+
+      function sideVector(side) {
+        switch (side) {
+          case 'top':    return { x: 0, y: -1 };
+          case 'right':  return { x: 1, y: 0 };
+          case 'bottom': return { x: 0, y: 1 };
+          case 'left':   return { x: -1, y: 0 };
+          default:       return { x: 0, y: 0 };
+        }
+      }
+
+      function getOppositeSide(side) {
+        return { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }[side] || 'left';
+      }
+
+      function computeBezier(p1, side1, p2, side2) {
+        const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const offset = Math.min(180, Math.max(45, dist * 0.42));
+
+        const v1 = sideVector(side1);
+        const v2 = sideVector(side2 || getOppositeSide(side1));
+
+        const cp1 = { x: p1.x + v1.x * offset, y: p1.y + v1.y * offset };
+        const cp2 = { x: p2.x + v2.x * offset, y: p2.y + v2.y * offset };
+
+        const midX = 0.125 * p1.x + 0.375 * cp1.x + 0.375 * cp2.x + 0.125 * p2.x;
+        const midY = 0.125 * p1.y + 0.375 * cp1.y + 0.375 * cp2.y + 0.125 * p2.y;
+
+        return {
+          d: `M ${p1.x} ${p1.y} C ${cp1.x} ${cp1.y}, ${cp2.x} ${cp2.y}, ${p2.x} ${p2.y}`,
+          mid: { x: midX, y: midY },
+          cp1,
+          cp2
+        };
+      }
+
+      /* ==========================================================================
+         RENDERIZADO DE NODOS Y ARISTAS EN EL DOM
+         ========================================================================== */
+      function renderAll() {
+        renderNodes();
+        renderEdges();
+        updateSelectionToolbar();
+      }
+
+      function renderNodes() {
+        nodesLayerEl.innerHTML = '';
+
+        // Los grupos siempre se renderizan debajo de las tarjetas
+        const sortedNodes = [...doc.nodes].sort((a, b) => {
+          if (a.type === 'group' && b.type !== 'group') return -1;
+          if (a.type !== 'group' && b.type === 'group') return 1;
+          return 0;
+        });
+
+        sortedNodes.forEach(node => {
+          const el = document.createElement('div');
+          el.className = 'canvas-node';
+          if (node.type === 'group') el.classList.add('node-group');
+          if (selectedNodeIds.has(node.id)) el.classList.add('selected');
+          if (editingId === node.id) el.classList.add('editing');
+
+          el.dataset.id = node.id;
+          el.style.left = `${node.x}px`;
+          el.style.top = `${node.y}px`;
+          el.style.width = `${node.width}px`;
+          el.style.height = `${node.height}px`;
+
+          const resolvedColor = resolveColor(node.color);
+          if (resolvedColor) {
+            el.style.borderColor = resolvedColor;
+            if (node.type === 'group') {
+              const bgTint = hexToRgba(resolvedColor, 0.08);
+              if (bgTint) el.style.backgroundColor = bgTint;
+            } else {
+              el.style.backgroundColor = `color-mix(in srgb, ${resolvedColor} 12%, var(--bg-surface))`;
+            }
+          }
+
+          if (node.type === 'group') {
+            const header = document.createElement('div');
+            header.className = 'group-header';
+            if (resolvedColor) header.style.borderColor = resolvedColor;
+
+            if (editingId === node.id) {
+              const input = document.createElement('input');
+              input.className = 'group-label-input';
+              input.value = node.label || '';
+              input.placeholder = 'Nombre del grupo...';
+              header.appendChild(input);
+              setTimeout(() => { input.focus(); input.select(); }, 0);
+
+              const commitGroupLabel = () => {
+                if (editingId !== node.id) return;
+                pushHistory();
+                node.label = input.value;
+                editingId = null;
+                renderAll();
+                saveToLocalStorage();
+              };
+              input.addEventListener('blur', commitGroupLabel);
+              input.addEventListener('keydown', e => {
+                if (e.key === 'Enter' || e.key === 'Escape') {
+                  e.preventDefault();
+                  commitGroupLabel();
+                }
+              });
+            } else {
+              const span = document.createElement('span');
+              span.className = 'group-label-text';
+              span.textContent = node.label || 'Grupo';
+              header.appendChild(span);
+            }
+            el.appendChild(header);
+
+          } else if (node.type === 'file' || node.type === 'link') {
+            const body = document.createElement('div');
+            body.className = 'node-body';
+            const isFile = node.type === 'file';
+            const target = isFile ? (node.file || 'archivo.md') : (node.url || 'https://');
+            body.innerHTML = `
+              <div class="special-node-badge">${isFile ? '📄 Archivo' : '🔗 Enlace'}</div>
+              <div class="special-node-title">${escapeHtml(target)}</div>
+              ${node.subpath ? `<div class="special-node-sub">Sección: ${escapeHtml(node.subpath)}</div>` : ''}
+              ${!isFile && node.url ? `<a class="special-node-link" href="${escapeHtml(node.url)}" target="_blank" rel="noopener noreferrer">Abrir enlace ↗</a>` : ''}
+            `;
+            el.appendChild(body);
+
+          } else {
+            const body = document.createElement('div');
+            body.className = 'node-body';
+
+            if (editingId === node.id) {
+              const textarea = document.createElement('textarea');
+              textarea.className = 'node-editor';
+              textarea.value = node.text || '';
+              textarea.placeholder = 'Escribe aquí (soporta Markdown)...';
+              body.appendChild(textarea);
+
+              setTimeout(() => {
+                textarea.focus();
+                textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+              }, 0);
+
+              const commitText = () => {
+                if (editingId !== node.id) return;
+                if ((node.text || '') !== textarea.value) {
+                  pushHistory();
+                  node.text = textarea.value;
+                  saveToLocalStorage();
+                }
+                editingId = null;
+                renderAll();
+              };
+
+              textarea.addEventListener('blur', commitText);
+              textarea.addEventListener('keydown', e => {
+                if (e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))) {
+                  e.preventDefault();
+                  commitText();
+                }
+              });
+            } else {
+              const mdDiv = document.createElement('div');
+              mdDiv.className = 'md-content';
+              mdDiv.innerHTML = renderMarkdown(node.text || '', node.id);
+              body.appendChild(mdDiv);
+            }
+
+            el.appendChild(body);
+          }
+
+          // Puntos de anclaje en los 4 lados
+          ['top', 'right', 'bottom', 'left'].forEach(side => {
+            const handle = document.createElement('div');
+            handle.className = 'node-handle';
+            handle.dataset.side = side;
+            handle.dataset.nodeId = node.id;
+            el.appendChild(handle);
+          });
+
+          // Manija de redimensionado
+          const resizer = document.createElement('div');
+          resizer.className = 'resize-handle';
+          resizer.dataset.nodeId = node.id;
+          el.appendChild(resizer);
+
+          nodesLayerEl.appendChild(el);
+        });
+      }
+
+      function renderEdges() {
+        edgesContainerEl.innerHTML = '';
+        edgeLabelsLayerEl.innerHTML = '';
+
+        const nodeMap = new Map(doc.nodes.map(n => [n.id, n]));
+
+        doc.edges.forEach(edge => {
+          const fromNode = nodeMap.get(edge.fromNode);
+          const toNode = nodeMap.get(edge.toNode);
+          if (!fromNode || !toNode) return;
+
+          const p1 = getAnchorPoint(fromNode, edge.fromSide || 'right');
+          const p2 = getAnchorPoint(toNode, edge.toSide || 'left');
+          const { d, mid } = computeBezier(p1, edge.fromSide || 'right', p2, edge.toSide || 'left');
+
+          const isSelected = selectedEdgeId === edge.id;
+          const customColor = resolveColor(edge.color);
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', `edge-group ${isSelected ? 'selected' : ''}`);
+          g.dataset.id = edge.id;
+
+          const hitPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          hitPath.setAttribute('class', 'edge-hit');
+          hitPath.setAttribute('d', d);
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          path.setAttribute('class', 'edge-path');
+          path.setAttribute('d', d);
+
+          if (customColor && !isSelected) {
+            path.style.stroke = customColor;
+          }
+
+          // Flecha destino (toEnd !== 'none')
+          if (edge.toEnd !== 'none') {
+            let markerEndId = 'url(#arrowhead-end)';
+            if (isSelected) markerEndId = 'url(#arrowhead-end-selected)';
+            else if (edge.color && COLOR_MAP[edge.color]) markerEndId = `url(#arrowhead-end-${edge.color})`;
+            path.setAttribute('marker-end', markerEndId);
+          }
+
+          // Flecha origen (fromEnd === 'arrow')
+          if (edge.fromEnd === 'arrow') {
+            let markerStartId = 'url(#arrowhead-start)';
+            if (isSelected) markerStartId = 'url(#arrowhead-start-selected)';
+            else if (edge.color && COLOR_MAP[edge.color]) markerStartId = `url(#arrowhead-start-${edge.color})`;
+            path.setAttribute('marker-start', markerStartId);
+          }
+
+          g.appendChild(hitPath);
+          g.appendChild(path);
+          edgesContainerEl.appendChild(g);
+
+          // Etiqueta de la arista
+          if (editingId === edge.id) {
+            const input = document.createElement('input');
+            input.className = 'edge-label-input';
+            input.style.left = `${mid.x}px`;
+            input.style.top = `${mid.y}px`;
+            input.value = edge.label || '';
+            input.placeholder = 'Etiqueta...';
+            edgeLabelsLayerEl.appendChild(input);
+
+            setTimeout(() => { input.focus(); input.select(); }, 0);
+
+            const commitEdgeLabel = () => {
+              if (editingId !== edge.id) return;
+              pushHistory();
+              const val = input.value.trim();
+              if (val) edge.label = val;
+              else delete edge.label;
+              editingId = null;
+              renderAll();
+              saveToLocalStorage();
+            };
+
+            input.addEventListener('blur', commitEdgeLabel);
+            input.addEventListener('keydown', e => {
+              if (e.key === 'Enter' || e.key === 'Escape') {
+                e.preventDefault();
+                commitEdgeLabel();
+              }
+            });
+          } else if (edge.label) {
+            const labelEl = document.createElement('div');
+            labelEl.className = `edge-label ${isSelected ? 'selected' : ''}`;
+            labelEl.dataset.id = edge.id;
+            labelEl.style.left = `${mid.x}px`;
+            labelEl.style.top = `${mid.y}px`;
+            labelEl.textContent = edge.label;
+            if (customColor && !isSelected) {
+              labelEl.style.borderColor = customColor;
+            }
+            edgeLabelsLayerEl.appendChild(labelEl);
+          }
+        });
+      }
+
+      /* ==========================================================================
+         SELECCIÓN Y BARRA CONTEXTUAL
+         ========================================================================== */
+      function selectSingleNode(nodeId, additive = false) {
+        selectedEdgeId = null;
+        if (additive) {
+          if (selectedNodeIds.has(nodeId)) selectedNodeIds.delete(nodeId);
+          else selectedNodeIds.add(nodeId);
+        } else {
+          selectedNodeIds.clear();
+          selectedNodeIds.add(nodeId);
+        }
+        renderAll();
+      }
+
+      function selectEdge(edgeId) {
+        selectedNodeIds.clear();
+        selectedEdgeId = edgeId;
+        renderAll();
+      }
+
+      function clearSelection() {
+        selectedNodeIds.clear();
+        selectedEdgeId = null;
+        updateSelectionToolbar();
+      }
+
+      function updateSelectionToolbar() {
+        const hasNodes = selectedNodeIds.size > 0;
+        const hasEdge = Boolean(selectedEdgeId);
+
+        if (!hasNodes && !hasEdge) {
+          selectionToolbarEl.classList.remove('visible');
+          document.getElementById('align-menu').classList.remove('open');
+          return;
+        }
+
+        selectionToolbarEl.classList.add('visible');
+        edgeControlsEl.classList.toggle('visible', hasEdge);
+
+        const nodesOnly = hasNodes && !hasEdge;
+        document.getElementById('btn-duplicate-selected').style.display = nodesOnly ? '' : 'none';
+        const showAlign = nodesOnly && selectedNodeIds.size >= 2;
+        document.getElementById('align-controls').classList.toggle('visible', showAlign);
+        if (!showAlign) document.getElementById('align-menu').classList.remove('open');
+
+        let activeColor = '';
+        if (hasEdge) {
+          const edge = doc.edges.find(e => e.id === selectedEdgeId);
+          activeColor = edge?.color || '';
+        } else if (selectedNodeIds.size === 1) {
+          const id = [...selectedNodeIds][0];
+          const node = doc.nodes.find(n => n.id === id);
+          activeColor = node?.color || '';
+        }
+
+        selectionToolbarEl.querySelectorAll('.color-swatch').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.color === activeColor);
+        });
+      }
+
+      function deleteSelected() {
+        if (selectedNodeIds.size === 0 && !selectedEdgeId) return;
+        pushHistory();
+
+        if (selectedNodeIds.size > 0) {
+          doc.nodes = doc.nodes.filter(n => !selectedNodeIds.has(n.id));
+          doc.edges = doc.edges.filter(e => !selectedNodeIds.has(e.fromNode) && !selectedNodeIds.has(e.toNode));
+        }
+        if (selectedEdgeId) {
+          doc.edges = doc.edges.filter(e => e.id !== selectedEdgeId);
+        }
+
+        clearSelection();
+        renderAll();
+        saveToLocalStorage();
+      }
+
+      /* ==========================================================================
+         CREACIÓN Y EDICIÓN DE NODOS
+         ========================================================================== */
+      function addNodeAt(type, worldX, worldY, options = {}) {
+        pushHistory();
+        const isGroup = type === 'group';
+        const isLink = type === 'link';
+        const width = isGroup ? 440 : (isLink ? 280 : 260);
+        const height = isGroup ? 290 : (isLink ? 115 : 140);
+
+        const newNode = {
+          id: generateId(),
+          type: isGroup ? 'group' : (isLink ? 'link' : 'text'),
+          x: Math.round(worldX - width / 2),
+          y: Math.round(worldY - height / 2),
+          width,
+          height
+        };
+
+        if (isGroup) {
+          newNode.label = options.label || 'Nuevo Grupo';
+        } else if (isLink) {
+          newNode.url = options.url || 'https://obsidian.md';
+        } else {
+          newNode.text = options.text || '';
+        }
+
+        doc.nodes.push(newNode);
+        selectedNodeIds.clear();
+        selectedNodeIds.add(newNode.id);
+        selectedEdgeId = null;
+        editingId = options.startEditing ? newNode.id : null;
+
+        renderAll();
+        saveToLocalStorage();
+      }
+
+      /* ==========================================================================
+         EVENTOS DE PUNTERO (PANEO, ARRASTRE, MARQUEE, CONEXIÓN, REDIMENSIONADO)
+         ========================================================================== */
+      let lastPointer = null;
+      viewportEl.addEventListener('pointermove', e => {
+        lastPointer = { x: e.clientX, y: e.clientY };
+      });
+
+      viewportEl.addEventListener('pointerdown', e => {
+        if (['TEXTAREA', 'INPUT', 'A'].includes(e.target.tagName)) return;
+
+        const worldPos = screenToWorld(e.clientX, e.clientY);
+
+        // 1. Iniciar conexión desde un handle lateral
+        const handleEl = e.target.closest('.node-handle');
+        if (handleEl && e.button === 0) {
+          e.stopPropagation();
+          const fromNodeId = handleEl.dataset.nodeId;
+          const fromSide = handleEl.dataset.side;
+          const fromNode = doc.nodes.find(n => n.id === fromNodeId);
+          if (!fromNode) return;
+
+          document.body.classList.add('is-connecting');
+          const startPt = getAnchorPoint(fromNode, fromSide);
+
+          interaction = {
+            mode: 'connect',
+            fromNodeId,
+            fromSide,
+            startPt
+          };
+
+          tempEdgeEl.style.display = 'block';
+          const { d } = computeBezier(startPt, fromSide, worldPos, getOppositeSide(fromSide));
+          tempEdgeEl.setAttribute('d', d);
+          return;
+        }
+
+        // 2. Redimensionar nodo
+        const resizerEl = e.target.closest('.resize-handle');
+        if (resizerEl && e.button === 0) {
+          e.stopPropagation();
+          const nodeId = resizerEl.dataset.nodeId;
+          const node = doc.nodes.find(n => n.id === nodeId);
+          if (!node) return;
+
+          selectSingleNode(nodeId, false);
+          interaction = {
+            mode: 'resize',
+            node,
+            startMouse: worldPos,
+            origW: node.width,
+            origH: node.height,
+            moved: false
+          };
+          return;
+        }
+
+        // 3. Clic en un nodo (Tarjeta, Enlace, Archivo o Grupo)
+        const nodeEl = e.target.closest('.canvas-node');
+        if (nodeEl && e.button === 0 && !spacePressed) {
+          const nodeId = nodeEl.dataset.id;
+          const node = doc.nodes.find(n => n.id === nodeId);
+          if (!node) return;
+
+          // Si se hace clic en el interior vacío de un grupo no seleccionado, permitir paneo/marquee
+          const isGroupEmptyInterior = node.type === 'group' && !e.target.closest('.group-header') && !selectedNodeIds.has(nodeId);
+          if (!isGroupEmptyInterior) {
+            e.stopPropagation();
+
+            if (e.shiftKey) {
+              selectSingleNode(nodeId, true);
+              return;
+            }
+
+            if (!selectedNodeIds.has(nodeId)) {
+              selectSingleNode(nodeId, false);
+            }
+
+            // Construir lista de todos los nodos a arrastrar (seleccionados + hijos dentro de grupos arrastrados)
+            const dragMap = new Map();
+            selectedNodeIds.forEach(id => {
+              const n = doc.nodes.find(item => item.id === id);
+              if (!n) return;
+              dragMap.set(n.id, { node: n, origX: n.x, origY: n.y });
+
+              if (n.type === 'group') {
+                doc.nodes.forEach(child => {
+                  if (child.id !== n.id &&
+                      child.x >= n.x - 10 &&
+                      child.y >= n.y - 10 &&
+                      child.x + child.width <= n.x + n.width + 10 &&
+                      child.y + child.height <= n.y + n.height + 10) {
+                    dragMap.set(child.id, { node: child, origX: child.x, origY: child.y });
+                  }
+                });
+              }
+            });
+
+            interaction = {
+              mode: 'drag-nodes',
+              items: [...dragMap.values()],
+              anchor: dragMap.get(nodeId) || [...dragMap.values()][0],
+              startMouse: worldPos,
+              moved: false
+            };
+            return;
+          }
+        }
+
+        // 4. Clic en conexión o su etiqueta
+        const edgeEl = e.target.closest('.edge-group, .edge-label');
+        if (edgeEl && e.button === 0 && !spacePressed) {
+          e.stopPropagation();
+          selectEdge(edgeEl.dataset.id);
+          return;
+        }
+
+        // 5. Shift + Arrastrar en vacío -> Selección múltiple con caja (Marquee)
+        if (e.button === 0 && e.shiftKey && !spacePressed) {
+          clearSelection();
+          renderAll();
+          marqueeBoxEl.style.left = `${e.clientX}px`;
+          marqueeBoxEl.style.top = `${e.clientY}px`;
+          marqueeBoxEl.style.width = '0px';
+          marqueeBoxEl.style.height = '0px';
+          marqueeBoxEl.style.display = 'block';
+
+          interaction = {
+            mode: 'marquee',
+            startClientX: e.clientX,
+            startClientY: e.clientY
+          };
+          return;
+        }
+
+        // 6. Paneo del lienzo
+        if (e.button === 0 || e.button === 1 || e.button === 2) {
+          if (e.button === 0 && !spacePressed) {
+            clearSelection();
+            renderAll();
+          }
+          viewportEl.classList.add('panning');
+          interaction = {
+            mode: 'pan',
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            origViewX: view.x,
+            origViewY: view.y
+          };
+        }
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!interaction) return;
+        const worldPos = screenToWorld(e.clientX, e.clientY);
+
+        if (interaction.mode === 'pan') {
+          view.x = interaction.origViewX + (e.clientX - interaction.startClientX);
+          view.y = interaction.origViewY + (e.clientY - interaction.startClientY);
+          applyViewportTransform();
+
+        } else if (interaction.mode === 'marquee') {
+          const left = Math.min(interaction.startClientX, e.clientX);
+          const top = Math.min(interaction.startClientY, e.clientY);
+          const width = Math.abs(e.clientX - interaction.startClientX);
+          const height = Math.abs(e.clientY - interaction.startClientY);
+
+          marqueeBoxEl.style.left = `${left}px`;
+          marqueeBoxEl.style.top = `${top}px`;
+          marqueeBoxEl.style.width = `${width}px`;
+          marqueeBoxEl.style.height = `${height}px`;
+
+          const wMin = screenToWorld(left, top);
+          const wMax = screenToWorld(left + width, top + height);
+
+          selectedNodeIds.clear();
+          doc.nodes.forEach(n => {
+            const overlaps = n.x < wMax.x && n.x + n.width > wMin.x && n.y < wMax.y && n.y + n.height > wMin.y;
+            if (overlaps) selectedNodeIds.add(n.id);
+          });
+
+          nodesLayerEl.querySelectorAll('.canvas-node').forEach(el => {
+            el.classList.toggle('selected', selectedNodeIds.has(el.dataset.id));
+          });
+
+        } else if (interaction.mode === 'drag-nodes') {
+          const dx = worldPos.x - interaction.startMouse.x;
+          const dy = worldPos.y - interaction.startMouse.y;
+
+          if (!interaction.moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+            pushHistory();
+            interaction.moved = true;
+          }
+
+          if (interaction.moved) {
+            let mx = dx, my = dy;
+            if (prefs.snap !== e.altKey && interaction.anchor) {
+              mx = snapGrid(interaction.anchor.origX + dx) - interaction.anchor.origX;
+              my = snapGrid(interaction.anchor.origY + dy) - interaction.anchor.origY;
+            }
+            interaction.items.forEach(item => {
+              item.node.x = Math.round(item.origX + mx);
+              item.node.y = Math.round(item.origY + my);
+              const domEl = nodesLayerEl.querySelector(`.canvas-node[data-id="${item.node.id}"]`);
+              if (domEl) {
+                domEl.style.left = `${item.node.x}px`;
+                domEl.style.top = `${item.node.y}px`;
+              }
+            });
+            renderEdges();
+          }
+
+        } else if (interaction.mode === 'resize') {
+          const dx = worldPos.x - interaction.startMouse.x;
+          const dy = worldPos.y - interaction.startMouse.y;
+
+          if (!interaction.moved && (Math.abs(dx) > 2 || Math.abs(dy) > 2)) {
+            pushHistory();
+            interaction.moved = true;
+          }
+
+          if (interaction.moved) {
+            let newW = interaction.origW + dx;
+            let newH = interaction.origH + dy;
+            if (prefs.snap !== e.altKey) {
+              newW = snapGrid(interaction.node.x + newW) - interaction.node.x;
+              newH = snapGrid(interaction.node.y + newH) - interaction.node.y;
+            }
+            interaction.node.width = Math.max(140, Math.round(newW));
+            interaction.node.height = Math.max(70, Math.round(newH));
+
+            const domNode = nodesLayerEl.querySelector(`.canvas-node[data-id="${interaction.node.id}"]`);
+            if (domNode) {
+              domNode.style.width = `${interaction.node.width}px`;
+              domNode.style.height = `${interaction.node.height}px`;
+            }
+            renderEdges();
+          }
+
+        } else if (interaction.mode === 'connect') {
+          const hoveredHandle = document.elementFromPoint(e.clientX, e.clientY)?.closest('.node-handle');
+          let targetPt = worldPos;
+          let targetSide = getOppositeSide(interaction.fromSide);
+
+          if (hoveredHandle && hoveredHandle.dataset.nodeId !== interaction.fromNodeId) {
+            const targetNode = doc.nodes.find(n => n.id === hoveredHandle.dataset.nodeId);
+            if (targetNode) {
+              targetSide = hoveredHandle.dataset.side;
+              targetPt = getAnchorPoint(targetNode, targetSide);
+            }
+          }
+
+          const { d } = computeBezier(interaction.startPt, interaction.fromSide, targetPt, targetSide);
+          tempEdgeEl.setAttribute('d', d);
+        }
+      });
+
+      window.addEventListener('pointerup', e => {
+        if (!interaction) return;
+
+        if (interaction.mode === 'pan') {
+          viewportEl.classList.remove('panning');
+          saveToLocalStorage();
+
+        } else if (interaction.mode === 'marquee') {
+          marqueeBoxEl.style.display = 'none';
+          updateSelectionToolbar();
+
+        } else if (interaction.mode === 'drag-nodes' || interaction.mode === 'resize') {
+          if (interaction.moved) saveToLocalStorage();
+
+        } else if (interaction.mode === 'connect') {
+          document.body.classList.remove('is-connecting');
+          tempEdgeEl.style.display = 'none';
+
+          const dropEl = document.elementFromPoint(e.clientX, e.clientY);
+          const targetHandle = dropEl?.closest('.node-handle');
+          const targetNodeEl = dropEl?.closest('.canvas-node');
+
+          let toNodeId = null;
+          let toSide = null;
+
+          if (targetHandle && targetHandle.dataset.nodeId !== interaction.fromNodeId) {
+            toNodeId = targetHandle.dataset.nodeId;
+            toSide = targetHandle.dataset.side;
+          } else if (targetNodeEl && targetNodeEl.dataset.id !== interaction.fromNodeId) {
+            toNodeId = targetNodeEl.dataset.id;
+            const targetNode = doc.nodes.find(n => n.id === toNodeId);
+            const wp = screenToWorld(e.clientX, e.clientY);
+            toSide = getClosestSide(targetNode, wp);
+          }
+
+          if (toNodeId && toSide) {
+            pushHistory();
+            const newEdge = {
+              id: generateId(),
+              fromNode: interaction.fromNodeId,
+              fromSide: interaction.fromSide,
+              toNode: toNodeId,
+              toSide
+            };
+            doc.edges.push(newEdge);
+            selectEdge(newEdge.id);
+            saveToLocalStorage();
+          }
+        }
+
+        interaction = null;
+      });
+
+      function getClosestSide(node, pt) {
+        const sides = ['top', 'right', 'bottom', 'left'];
+        let bestSide = 'left';
+        let bestDist = Infinity;
+        sides.forEach(s => {
+          const anchor = getAnchorPoint(node, s);
+          const d = Math.hypot(anchor.x - pt.x, anchor.y - pt.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestSide = s;
+          }
+        });
+        return bestSide;
+      }
+
+      /* ==========================================================================
+         DOBLE CLIC Y CHECKBOXES INTERACTIVOS
+         ========================================================================== */
+      viewportEl.addEventListener('dblclick', e => {
+        if (['TEXTAREA', 'INPUT'].includes(e.target.tagName)) return;
+
+        // 1. Doble clic en nodo -> Editar
+        const nodeEl = e.target.closest('.canvas-node');
+        if (nodeEl) {
+          const nodeId = nodeEl.dataset.id;
+          const node = doc.nodes.find(n => n.id === nodeId);
+          if (!node) return;
+          e.stopPropagation();
+
+          if (node.type === 'link') {
+            openLinkModal(node);
+          } else if (node.type === 'text' || !node.type || node.type === 'group') {
+            selectedNodeIds.clear();
+            selectedNodeIds.add(nodeId);
+            selectedEdgeId = null;
+            editingId = nodeId;
+            renderAll();
+          }
+          return;
+        }
+
+        // 2. Doble clic en arista o etiqueta -> Editar etiqueta
+        const edgeEl = e.target.closest('.edge-group, .edge-label');
+        if (edgeEl) {
+          e.stopPropagation();
+          const edgeId = edgeEl.dataset.id;
+          selectedNodeIds.clear();
+          selectedEdgeId = edgeId;
+          editingId = edgeId;
+          renderAll();
+          return;
+        }
+
+        // 3. Doble clic en lienzo vacío -> Crear tarjeta de texto
+        const worldPos = screenToWorld(e.clientX, e.clientY);
+        addNodeAt('text', worldPos.x, worldPos.y, { startEditing: true });
+      });
+
+      // Checkboxes clicables dentro de tarjetas
+      nodesLayerEl.addEventListener('change', e => {
+        if (e.target.matches('input[type="checkbox"][data-node-id]')) {
+          const nodeId = e.target.dataset.nodeId;
+          const lineIdx = parseInt(e.target.dataset.line, 10);
+          const node = doc.nodes.find(n => n.id === nodeId);
+          if (!node || !node.text) return;
+
+          pushHistory();
+          const lines = node.text.split('\n');
+          if (lines[lineIdx] !== undefined) {
+            lines[lineIdx] = e.target.checked
+              ? lines[lineIdx].replace(/\[ \]/, '[x]')
+              : lines[lineIdx].replace(/\[[xX]\]/, '[ ]');
+            node.text = lines.join('\n');
+            renderAll();
+            saveToLocalStorage();
+          }
+        }
+      });
+
+      /* ==========================================================================
+         ZOOM CON RUEDA DEL RATÓN Y ATAJOS DE TECLADO
+         ========================================================================== */
+      viewportEl.addEventListener('wheel', e => {
+        e.preventDefault();
+        const zoomFactor = e.deltaY < 0 ? 1.1 : 1 / 1.1;
+        zoomAt(e.clientX, e.clientY, zoomFactor);
+      }, { passive: false });
+
+      window.addEventListener('keydown', e => {
+        const isInputFocused = ['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName);
+
+        if (e.code === 'Space' && !isInputFocused) {
+          spacePressed = true;
+          viewportEl.classList.add('space-ready');
+        }
+
+        // Ctrl+S: exportar .canvas (funciona incluso mientras se edita una tarjeta)
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          if (document.querySelector('.modal-backdrop.open')) return;
+          if (isInputFocused) document.activeElement.blur();
+          exportCanvasFile();
+          return;
+        }
+
+        if (isInputFocused) return;
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+          e.preventDefault();
+          duplicateSelected();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
+          e.preventDefault();
+          selectedEdgeId = null;
+          selectedNodeIds = new Set(doc.nodes.map(n => n.id));
+          renderAll();
+          return;
+        }
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          if (e.shiftKey) redo();
+          else undo();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redo();
+          return;
+        }
+
+        if ((e.key === 'Delete' || e.key === 'Backspace') && (selectedNodeIds.size > 0 || selectedEdgeId)) {
+          e.preventDefault();
+          deleteSelected();
+          return;
+        }
+
+        if (e.key === 'Enter' && !editingId) {
+          if (selectedEdgeId) {
+            e.preventDefault();
+            editingId = selectedEdgeId;
+            renderAll();
+          } else if (selectedNodeIds.size === 1) {
+            e.preventDefault();
+            const id = [...selectedNodeIds][0];
+            const node = doc.nodes.find(n => n.id === id);
+            if (node?.type === 'link') openLinkModal(node);
+            else {
+              editingId = id;
+              renderAll();
+            }
+          }
+        }
+      });
+
+      window.addEventListener('keyup', e => {
+        if (e.code === 'Space') {
+          spacePressed = false;
+          viewportEl.classList.remove('space-ready');
+        }
+      });
+
+      /* ==========================================================================
+         CONTROLES DE LA BARRA SUPERIOR, INFERIOR Y CONTEXTUAL
+         ========================================================================== */
+      document.getElementById('btn-add-card').addEventListener('click', () => {
+        const center = screenToWorld(window.innerWidth / 2, window.innerHeight / 2);
+        addNodeAt('text', center.x + (Math.random() - 0.5) * 50, center.y + (Math.random() - 0.5) * 50, { startEditing: true });
+      });
+
+      document.getElementById('btn-add-group').addEventListener('click', () => {
+        const center = screenToWorld(window.innerWidth / 2, window.innerHeight / 2);
+        addNodeAt('group', center.x, center.y, { startEditing: false });
+      });
+
+      // Modal de Enlace
+      const linkModal = document.getElementById('link-modal');
+      const linkUrlInput = document.getElementById('link-url-input');
+      const linkModalTitle = document.getElementById('link-modal-title');
+
+      function openLinkModal(existingNode = null) {
+        editingLinkNodeId = existingNode ? existingNode.id : null;
+        linkModalTitle.textContent = existingNode ? 'Editar enlace' : 'Añadir tarjeta de enlace';
+        linkUrlInput.value = existingNode ? (existingNode.url || '') : 'https://';
+        linkModal.classList.add('open');
+        setTimeout(() => { linkUrlInput.focus(); linkUrlInput.select(); }, 0);
+      }
+
+      document.getElementById('btn-add-link').addEventListener('click', () => openLinkModal(null));
+      document.getElementById('btn-close-link-modal').addEventListener('click', () => linkModal.classList.remove('open'));
+      document.getElementById('btn-cancel-link').addEventListener('click', () => linkModal.classList.remove('open'));
+
+      function submitLinkModal() {
+        const rawUrl = linkUrlInput.value.trim();
+        if (!rawUrl) return;
+        const normalizedUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : `https://${rawUrl}`;
+
+        if (editingLinkNodeId) {
+          const node = doc.nodes.find(n => n.id === editingLinkNodeId);
+          if (node) {
+            pushHistory();
+            node.url = normalizedUrl;
+            renderAll();
+            saveToLocalStorage();
+          }
+        } else {
+          const center = screenToWorld(window.innerWidth / 2, window.innerHeight / 2);
+          addNodeAt('link', center.x, center.y, { url: normalizedUrl, startEditing: false });
+        }
+        linkModal.classList.remove('open');
+      }
+
+      document.getElementById('btn-save-link').addEventListener('click', submitLinkModal);
+      linkUrlInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); submitLinkModal(); }
+        if (e.key === 'Escape') linkModal.classList.remove('open');
+      });
+
+      // Undo / Redo / Zoom
+      document.getElementById('btn-undo').addEventListener('click', undo);
+      document.getElementById('btn-redo').addEventListener('click', redo);
+      document.getElementById('btn-fit').addEventListener('click', fitToScreen);
+      document.getElementById('btn-zoom-in').addEventListener('click', () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1.2));
+      document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1 / 1.2));
+      zoomIndicatorEl.addEventListener('click', () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, 1 / view.scale));
+
+      // Paleta de 6 colores en barra contextual
+      selectionToolbarEl.querySelectorAll('.color-swatch').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const c = btn.dataset.color;
+          pushHistory();
+
+          if (selectedEdgeId) {
+            const edge = doc.edges.find(e => e.id === selectedEdgeId);
+            if (edge) {
+              if (c) edge.color = c;
+              else delete edge.color;
+            }
+          } else if (selectedNodeIds.size > 0) {
+            selectedNodeIds.forEach(id => {
+              const node = doc.nodes.find(n => n.id === id);
+              if (node) {
+                if (c) node.color = c;
+                else delete node.color;
+              }
+            });
+          }
+
+          renderAll();
+          saveToLocalStorage();
+        });
+      });
+
+      // Alternar dirección de flechas en arista seleccionada (→ / ↔ / —)
+      document.getElementById('btn-edge-arrow-toggle').addEventListener('click', () => {
+        if (!selectedEdgeId) return;
+        const edge = doc.edges.find(e => e.id === selectedEdgeId);
+        if (!edge) return;
+
+        pushHistory();
+        const hasStart = edge.fromEnd === 'arrow';
+        const hasEnd = edge.toEnd !== 'none';
+
+        if (!hasStart && hasEnd) {
+          // → pasa a ↔
+          edge.fromEnd = 'arrow';
+          edge.toEnd = 'arrow';
+        } else if (hasStart && hasEnd) {
+          // ↔ pasa a —
+          edge.fromEnd = 'none';
+          edge.toEnd = 'none';
+        } else {
+          // — pasa a →
+          delete edge.fromEnd;
+          delete edge.toEnd;
+        }
+
+        renderAll();
+        saveToLocalStorage();
+      });
+
+      document.getElementById('btn-edit-selected').addEventListener('click', () => {
+        if (selectedEdgeId) {
+          editingId = selectedEdgeId;
+          renderAll();
+        } else if (selectedNodeIds.size === 1) {
+          const id = [...selectedNodeIds][0];
+          const node = doc.nodes.find(n => n.id === id);
+          if (node?.type === 'link') openLinkModal(node);
+          else {
+            editingId = id;
+            renderAll();
+          }
+        }
+      });
+
+      document.getElementById('btn-delete-selected').addEventListener('click', deleteSelected);
+
+      // Modal de Limpieza
+      const confirmModal = document.getElementById('confirm-modal');
+      document.getElementById('btn-clear').addEventListener('click', () => confirmModal.classList.add('open'));
+      document.getElementById('btn-cancel-clear').addEventListener('click', () => confirmModal.classList.remove('open'));
+      document.getElementById('btn-confirm-clear').addEventListener('click', () => {
+        pushHistory();
+        doc = { nodes: [], edges: [] };
+        clearSelection();
+        renderAll();
+        saveToLocalStorage();
+        confirmModal.classList.remove('open');
+        showToast('Lienzo limpiado');
+      });
+
+      // Modal de Ayuda
+      const helpModal = document.getElementById('help-modal');
+      document.getElementById('btn-help').addEventListener('click', () => helpModal.classList.add('open'));
+      document.getElementById('btn-close-help').addEventListener('click', () => helpModal.classList.remove('open'));
+      helpModal.addEventListener('click', e => {
+        if (e.target === helpModal) helpModal.classList.remove('open');
+      });
+
+      /* ==========================================================================
+         1. IMPORTAR ARCHIVOS .CANVAS / .JSON (BOTÓN Y DRAG & DROP)
+         ========================================================================== */
+      const fileInput = document.getElementById('file-input');
+
+      document.getElementById('btn-import').addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+
+      async function loadCanvasFile(file) {
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.nodes)) {
+            throw new Error('Estructura JSON Canvas no válida');
+          }
+
+          pushHistory();
+          doc = {
+            ...parsed,
+            nodes: parsed.nodes.map(n => ({
+              width: 260,
+              height: 140,
+              x: 0,
+              y: 0,
+              type: 'text',
+              ...n
+            })),
+            edges: Array.isArray(parsed.edges) ? parsed.edges.map(edge => ({ ...edge })) : []
+          };
+
+          currentFileName = file.name.endsWith('.canvas')
+            ? file.name
+            : `${file.name.replace(/\.json$/i, '')}.canvas`;
+
+          clearSelection();
+          editingId = null;
+          renderAll();
+          fitToScreen();
+          saveToLocalStorage();
+          showToast(`Importado: ${currentFileName}`);
+        } catch (err) {
+          showToast('Error: el archivo no es un JSON Canvas válido');
+        }
+      }
+
+      fileInput.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (file) loadCanvasFile(file);
+      });
+
+      // Drag & Drop en toda la pantalla
+      window.addEventListener('dragenter', e => {
+        e.preventDefault();
+        dragCounter++;
+        dropOverlayEl.classList.add('active');
+      });
+
+      window.addEventListener('dragover', e => {
+        e.preventDefault();
+      });
+
+      window.addEventListener('dragleave', e => {
+        e.preventDefault();
+        dragCounter--;
+        if (dragCounter <= 0) {
+          dragCounter = 0;
+          dropOverlayEl.classList.remove('active');
+        }
+      });
+
+      window.addEventListener('drop', e => {
+        e.preventDefault();
+        dragCounter = 0;
+        dropOverlayEl.classList.remove('active');
+
+        const file = e.dataTransfer?.files?.[0];
+        if (file) {
+          loadCanvasFile(file);
+        }
+      });
+
+      /* ==========================================================================
+         2. EXPORTAR ARCHIVO .CANVAS (JSON CANVAS ESTÁNDAR)
+         ========================================================================== */
+      /* --- Diálogo para elegir el nombre del archivo --- */
+      const filenameModal = document.getElementById('filename-modal');
+      const filenameInput = document.getElementById('filename-input');
+      const filenameExt = document.getElementById('filename-ext');
+      const filenameTitle = document.getElementById('filename-modal-title');
+      const pngOptionsEl = document.getElementById('png-options');
+      const pngTransparentEl = document.getElementById('png-transparent');
+      const pngOnlySelectionEl = document.getElementById('png-only-selection');
+      const pngSelectionRowEl = document.getElementById('png-selection-row');
+      let filenameResolver = null;
+
+      function sanitizeFileName(name) {
+        return name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').replace(/^\.+/, '').trim();
+      }
+
+      function baseNameOf(fileName) {
+        return (fileName || '').replace(/\.(canvas|json|png)$/i, '');
+      }
+
+      // Devuelve null si se cancela, o { name, transparent, onlySelection }
+      function askFileName(defaultBase, ext, title, opts = {}) {
+        return new Promise(resolve => {
+          if (filenameResolver) filenameResolver(null);
+          filenameResolver = resolve;
+          filenameTitle.textContent = title;
+          filenameExt.textContent = ext;
+          filenameInput.value = defaultBase;
+          pngOptionsEl.style.display = opts.png ? 'flex' : 'none';
+          pngSelectionRowEl.style.display = opts.hasSelection ? 'flex' : 'none';
+          pngOnlySelectionEl.checked = false;
+          filenameModal.classList.add('open');
+          setTimeout(() => { filenameInput.focus(); filenameInput.select(); }, 0);
+        });
+      }
+
+      function closeFilenameModal(result) {
+        filenameModal.classList.remove('open');
+        const resolve = filenameResolver;
+        filenameResolver = null;
+        if (resolve) resolve(result);
+      }
+
+      function confirmFilename() {
+        const clean = sanitizeFileName(baseNameOf(filenameInput.value));
+        if (!clean) {
+          showToast('Escribe un nombre de archivo válido');
+          filenameInput.focus();
+          return;
+        }
+        closeFilenameModal({
+          name: clean,
+          transparent: pngTransparentEl.checked,
+          onlySelection: pngOnlySelectionEl.checked
+        });
+      }
+
+      document.getElementById('btn-confirm-filename').addEventListener('click', confirmFilename);
+      document.getElementById('btn-cancel-filename').addEventListener('click', () => closeFilenameModal(null));
+      document.getElementById('btn-close-filename-modal').addEventListener('click', () => closeFilenameModal(null));
+      filenameModal.addEventListener('mousedown', e => {
+        if (e.target === filenameModal) closeFilenameModal(null);
+      });
+      filenameInput.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); confirmFilename(); }
+        else if (e.key === 'Escape') { e.preventDefault(); closeFilenameModal(null); }
+      });
+
+      async function exportCanvasFile() {
+        const res = await askFileName(baseNameOf(currentFileName) || 'obsidian-canvas', '.canvas', 'Exportar .canvas');
+        if (res === null) return;
+
+        currentFileName = `${res.name}.canvas`;
+        saveToLocalStorage();
+
+        const exportObj = {
+          ...doc,
+          nodes: doc.nodes.map(n => ({ ...n })),
+          edges: doc.edges.map(e => ({ ...e }))
+        };
+
+        const jsonStr = JSON.stringify(exportObj, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = currentFileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast(`Exportado: ${a.download}`);
+      }
+
+      document.getElementById('btn-export').addEventListener('click', exportCanvasFile);
+
+      /* ==========================================================================
+         3. EXPORTAR EL GRÁFICO A PNG DE ALTA RESOLUCIÓN (2X)
+         ========================================================================== */
+      const PNG_THEMES = {
+        light: {
+          bg: '#ffffff', grid: 'rgba(0, 0, 0, 0.12)',
+          groupFill: 'rgba(0, 0, 0, 0.03)', groupStroke: '#b0b0ba', badgeBg: 'rgba(255, 255, 255, 0.95)',
+          border: '#dcdce2', text: '#2e3338', muted: '#6b6b75', strike: '#8a8a94',
+          h1: '#111111', h2: '#1a1a1a', h3: '#222222',
+          cardBase: '#f6f6f8', cardShadow: 'rgba(0, 0, 0, 0.12)', labelBg: '#ffffff', edge: '#6e6e6e',
+          checkbox: '#9a9aa4', codeBg: 'rgba(0, 0, 0, 0.07)', codeColor: '#8a3fd1',
+          chipBg: 'rgba(127, 109, 242, 0.2)', chipText: '#5b49d6', title: '#111111', link: '#5b49d6',
+          tableBorder: '#cfcfd6', tableHeader: 'rgba(0, 0, 0, 0.06)'
+        },
+        dark: {
+          bg: '#1e1e1e', grid: 'rgba(255, 255, 255, 0.09)',
+          groupFill: 'rgba(255, 255, 255, 0.025)', groupStroke: '#4a4a4a', badgeBg: 'rgba(30, 30, 30, 0.92)',
+          border: '#363636', text: '#dcddde', muted: '#999999', strike: '#999999',
+          h1: '#ffffff', h2: '#f3f3f3', h3: '#e8e8e8',
+          cardBase: '#262626', cardShadow: 'rgba(0, 0, 0, 0.35)', labelBg: '#161616', edge: '#6e6e6e',
+          checkbox: '#666666', codeBg: 'rgba(0, 0, 0, 0.38)', codeColor: '#e2b9ff',
+          chipBg: 'rgba(127, 109, 242, 0.2)', chipText: '#b7abff', title: '#ffffff', link: '#b7abff',
+          tableBorder: '#4a4a4a', tableHeader: 'rgba(255, 255, 255, 0.07)'
+        }
+      };
+
+      function drawRoundedRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function mixColorsHex(hex1, hex2, weight) {
+        const parse = h => {
+          let c = h.replace('#', '');
+          if (c.length === 3) c = c.split('').map(x => x + x).join('');
+          const n = parseInt(c, 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        };
+        const [r1, g1, b1] = parse(hex1);
+        const [r2, g2, b2] = parse(hex2);
+        const r = Math.round(r1 * weight + r2 * (1 - weight));
+        const g = Math.round(g1 * weight + g2 * (1 - weight));
+        const b = Math.round(b1 * weight + b2 * (1 - weight));
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+
+      function wrapCanvasText(ctx, text, maxWidth) {
+        const words = text.split(/(\s+)/);
+        const lines = [];
+        let current = '';
+
+        for (let i = 0; i < words.length; i++) {
+          const part = words[i];
+          const test = current + part;
+          if (ctx.measureText(test).width > maxWidth && current.trim() !== '') {
+            lines.push(current.trimEnd());
+            current = part.trimStart();
+          } else {
+            current = test;
+          }
+        }
+        if (current) lines.push(current.trimEnd());
+        return lines.length ? lines : [''];
+      }
+
+      /* ---- Texto enriquecido (negrita, cursiva, código, enlaces) en canvas ---- */
+      function tokenizeInline(text) {
+        const runs = [];
+        const re = /(`[^`]+`)|(\*\*[^*]+\*\*)|(\*[^*]+\*)|(\[[^\]]+\]\(https?:\/\/[^\s)]+\))/g;
+        let last = 0, m;
+        while ((m = re.exec(text)) !== null) {
+          if (m.index > last) runs.push({ text: text.slice(last, m.index) });
+          const tok = m[0];
+          if (m[1]) runs.push({ text: tok.slice(1, -1), code: true });
+          else if (m[2]) runs.push({ text: tok.slice(2, -2), bold: true });
+          else if (m[3]) runs.push({ text: tok.slice(1, -1), italic: true });
+          else runs.push({ text: tok.match(/^\[([^\]]+)\]/)[1], link: true });
+          last = m.index + tok.length;
+        }
+        if (last < text.length) runs.push({ text: text.slice(last) });
+        return runs;
+      }
+
+      function runFont(run, base) {
+        if (run.code) return `400 ${Math.round(base.size * 0.88 * 10) / 10}px "JetBrains Mono", monospace`;
+        const weight = run.bold ? 700 : base.weight;
+        return `${run.italic ? 'italic ' : ''}${weight} ${base.size}px Inter, sans-serif`;
+      }
+
+      function layoutRichText(ctx, runs, base, maxWidth) {
+        const lines = [[]];
+        let lineW = 0;
+        runs.forEach(run => {
+          ctx.font = runFont(run, base);
+          run.text.split(/(\s+)/).filter(p => p !== '').forEach(part => {
+            const w = ctx.measureText(part).width;
+            const isSpace = /^\s+$/.test(part);
+            let cur = lines[lines.length - 1];
+            if (!isSpace && lineW + w > maxWidth && lineW > 0) {
+              while (cur.length && cur[cur.length - 1].space) lineW -= cur.pop().w;
+              lines.push([]);
+              lineW = 0;
+              cur = lines[lines.length - 1];
+            }
+            if (isSpace && cur.length === 0) return;
+            cur.push({ text: part, run, w, space: isSpace });
+            lineW += w;
+          });
+        });
+        // Quitar espacios finales de cada línea
+        lines.forEach(line => { while (line.length && line[line.length - 1].space) line.pop(); });
+        return lines;
+      }
+
+      function drawRichLines(ctx, T, lines, x, y, w, lineHeight, base, color, align, strike, maxBottom) {
+        lines.forEach(line => {
+          if (y > maxBottom) return;
+          const lw = line.reduce((s, t) => s + t.w, 0);
+          let cx = x;
+          if (align === 'center') cx = x + (w - lw) / 2;
+          else if (align === 'right') cx = x + w - lw;
+          const startX = cx;
+
+          line.forEach(tok => {
+            ctx.font = runFont(tok.run, base);
+            if (tok.run.code) {
+              drawRoundedRectPath(ctx, cx - 1, y + 2, tok.w + 2, lineHeight - 5, 3);
+              ctx.fillStyle = T.codeBg;
+              ctx.fill();
+              ctx.fillStyle = T.codeColor;
+            } else if (tok.run.link) {
+              ctx.fillStyle = T.link;
+            } else {
+              ctx.fillStyle = color;
+            }
+            ctx.fillText(tok.text, cx, y);
+            if (tok.run.link && !tok.space) {
+              ctx.fillRect(cx, y + lineHeight * 0.82, tok.w, 1);
+            }
+            cx += tok.w;
+          });
+
+          if (strike && lw > 0) {
+            ctx.fillStyle = T.strike;
+            ctx.fillRect(startX, y + lineHeight * 0.48, lw, 1.2);
+          }
+          y += lineHeight;
+        });
+        return y;
+      }
+
+      function drawTableOnCanvas(ctx, T, b, x, y, maxWidth, bottom) {
+        const cols = Math.max(b.header.length, ...b.rows.map(r => r.length), 1);
+        const colW = maxWidth / cols;
+        const padX = 7, padY = 4, lh = 19;
+        const rowsAll = [{ cells: b.header, header: true }, ...b.rows.map(r => ({ cells: r, header: false }))];
+        let cy = y;
+
+        rowsAll.forEach(row => {
+          if (cy > bottom) return;
+          const base = { weight: row.header ? 700 : 400, size: 13 };
+          const layouts = [];
+          for (let c = 0; c < cols; c++) {
+            layouts.push(layoutRichText(ctx, tokenizeInline(row.cells[c] || ''), base, colW - padX * 2));
+          }
+          const rowH = Math.max(...layouts.map(l => l.length)) * lh + padY * 2;
+
+          if (row.header) {
+            ctx.fillStyle = T.tableHeader;
+            ctx.fillRect(x, cy, maxWidth, rowH);
+          }
+          layouts.forEach((lines, c) => {
+            drawRichLines(ctx, T, lines, x + c * colW + padX, cy + padY + 1, colW - padX * 2, lh, base, T.text, b.aligns[c] || 'left', false, bottom);
+          });
+
+          ctx.strokeStyle = T.tableBorder;
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x + 0.5, cy + 0.5, maxWidth - 1, rowH);
+          for (let c = 1; c < cols; c++) {
+            ctx.beginPath();
+            ctx.moveTo(x + c * colW, cy);
+            ctx.lineTo(x + c * colW, cy + rowH);
+            ctx.stroke();
+          }
+          cy += rowH;
+        });
+        return cy + 6;
+      }
+
+      function drawMarkdownOnCanvas(ctx, T, rawText, x, y, maxWidth, maxHeight) {
+        if (!rawText || !rawText.trim()) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, maxWidth, maxHeight);
+        ctx.clip();
+        ctx.textBaseline = 'top';
+        ctx.textAlign = 'left';
+
+        const bottom = y + maxHeight;
+        let cy = y;
+
+        for (const b of parseMarkdownBlocks(rawText)) {
+          if (cy > bottom) break;
+
+          if (b.type === 'blank') { cy += 10; continue; }
+          if (b.type === 'hr') {
+            ctx.fillStyle = T.border;
+            ctx.fillRect(x, cy + 6, maxWidth, 1);
+            cy += 14;
+            continue;
+          }
+          if (b.type === 'table') {
+            cy = drawTableOnCanvas(ctx, T, b, x, cy, maxWidth, bottom);
+            continue;
+          }
+
+          let base = { weight: 400, size: 14 };
+          let color = T.text;
+          let lh = 21;
+          let indent = 0;
+          let strike = false;
+
+          if (b.type === 'h1') { base = { weight: 700, size: 19 }; color = T.h1; lh = 27; cy += 5; }
+          else if (b.type === 'h2') { base = { weight: 600, size: 17 }; color = T.h2; lh = 24; cy += 4; }
+          else if (b.type === 'h3') { base = { weight: 600, size: 15 }; color = T.h3; lh = 22; cy += 3; }
+          else if (b.type === 'quote') { color = T.muted; indent = 12; }
+          else if (b.type === 'task') { indent = 20 + b.level * 18; if (b.checked) { color = T.strike; strike = true; } }
+          else if (b.type === 'ul') { indent = 16 + b.level * 18; }
+          else if (b.type === 'ol') { indent = 22 + b.level * 18; }
+
+          const lines = layoutRichText(ctx, tokenizeInline(b.text), base, Math.max(40, maxWidth - indent));
+
+          if (b.type === 'quote') {
+            ctx.fillStyle = '#7f6df2';
+            ctx.fillRect(x, cy + 2, 3, lines.length * lh - 4);
+          } else if (b.type === 'task') {
+            const bx = x + b.level * 18 + 1;
+            const boxY = cy + 3;
+            ctx.save();
+            drawRoundedRectPath(ctx, bx, boxY, 13, 13, 3);
+            if (b.checked) {
+              ctx.fillStyle = '#7f6df2';
+              ctx.fill();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(bx + 2.8, boxY + 6.5);
+              ctx.lineTo(bx + 5.3, boxY + 9.2);
+              ctx.lineTo(bx + 9.5, boxY + 4);
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = T.checkbox;
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else if (b.type === 'ul' || b.type === 'ol') {
+            ctx.font = `400 14px Inter, sans-serif`;
+            ctx.fillStyle = T.muted;
+            const marker = b.type === 'ul' ? (b.level % 2 ? '◦' : '•') : `${b.num}.`;
+            const mw = ctx.measureText(marker).width;
+            ctx.fillText(marker, x + b.level * 18 + (b.type === 'ol' ? 18 - mw : 6), cy);
+          }
+
+          cy = drawRichLines(ctx, T, lines, x + indent, cy, Math.max(40, maxWidth - indent), lh, base, color, 'left', strike, bottom);
+        }
+
+        ctx.restore();
+      }
+
+      function drawArrowheadCanvas(ctx, tipX, tipY, angle, color) {
+        const arrowLen = 11;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - arrowLen * Math.cos(angle - Math.PI / 6.5), tipY - arrowLen * Math.sin(angle - Math.PI / 6.5));
+        ctx.lineTo(tipX - (arrowLen * 0.72) * Math.cos(angle), tipY - (arrowLen * 0.72) * Math.sin(angle));
+        ctx.lineTo(tipX - arrowLen * Math.cos(angle + Math.PI / 6.5), tipY - arrowLen * Math.sin(angle + Math.PI / 6.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      async function exportGraphToPng() {
+        if (!doc.nodes.length) {
+          showToast('El lienzo está vacío, agrega tarjetas antes de exportar PNG');
+          return;
+        }
+
+        const hasSelection = selectedNodeIds.size > 0;
+        const res = await askFileName(baseNameOf(currentFileName) || 'obsidian-canvas', '.png', 'Exportar PNG', { png: true, hasSelection });
+        if (res === null) return;
+        const pngFileName = `${res.name}.png`;
+        const T = PNG_THEMES[prefs.theme] || PNG_THEMES.light;
+
+        // Conjunto de elementos a exportar (todo, o solo la selección con el contenido de sus grupos)
+        let exNodes = doc.nodes;
+        if (res.onlySelection && hasSelection) {
+          const ids = new Set(selectedNodeIds);
+          doc.nodes.filter(n => ids.has(n.id) && n.type === 'group').forEach(g => {
+            getGroupChildren(g).forEach(c => ids.add(c.id));
+          });
+          exNodes = doc.nodes.filter(n => ids.has(n.id));
+        }
+        const exIds = new Set(exNodes.map(n => n.id));
+        const exEdges = doc.edges.filter(e => exIds.has(e.fromNode) && exIds.has(e.toNode));
+        const nodeMap = new Map(exNodes.map(n => [n.id, n]));
+
+        // Calcular Bounding Box completo
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+
+        exNodes.forEach(n => {
+          minX = Math.min(minX, n.x);
+          minY = Math.min(minY, n.y - (n.type === 'group' ? 34 : 0));
+          maxX = Math.max(maxX, n.x + n.width);
+          maxY = Math.max(maxY, n.y + n.height);
+        });
+
+        exEdges.forEach(edge => {
+          const fromNode = nodeMap.get(edge.fromNode);
+          const toNode = nodeMap.get(edge.toNode);
+          if (!fromNode || !toNode) return;
+          const p1 = getAnchorPoint(fromNode, edge.fromSide || 'right');
+          const p2 = getAnchorPoint(toNode, edge.toSide || 'left');
+          const { mid } = computeBezier(p1, edge.fromSide || 'right', p2, edge.toSide || 'left');
+          minX = Math.min(minX, p1.x - 45, p2.x - 45, mid.x - 100);
+          minY = Math.min(minY, p1.y - 45, p2.y - 45, mid.y - 30);
+          maxX = Math.max(maxX, p1.x + 45, p2.x + 45, mid.x + 100);
+          maxY = Math.max(maxY, p1.y + 45, p2.y + 45, mid.y + 30);
+        });
+
+        const padding = 64;
+        const width = Math.max(240, Math.ceil(maxX - minX + padding * 2));
+        const height = Math.max(240, Math.ceil(maxY - minY + padding * 2));
+
+        // Alta resolución 2x (con protección de memoria para lienzos gigantes)
+        const dpr = Math.max(width, height) > 5000 ? 1 : 2;
+
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = width * dpr;
+        exportCanvas.height = height * dpr;
+
+        const ctx = exportCanvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const offsetX = -minX + padding;
+        const offsetY = -minY + padding;
+
+        // 1. Fondo (opcionalmente transparente) y grilla de puntos
+        if (!res.transparent) {
+          ctx.fillStyle = T.bg;
+          ctx.fillRect(0, 0, width, height);
+
+          ctx.fillStyle = T.grid;
+          const gridStep = 24;
+          const startGridX = ((offsetX % gridStep) + gridStep) % gridStep;
+          const startGridY = ((offsetY % gridStep) + gridStep) % gridStep;
+          for (let gx = startGridX; gx < width; gx += gridStep) {
+            for (let gy = startGridY; gy < height; gy += gridStep) {
+              ctx.beginPath();
+              ctx.arc(gx, gy, 1.15, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+
+        // 2. Dibujar Grupos (capa inferior)
+        exNodes.filter(n => n.type === 'group').forEach(node => {
+          const c = resolveColor(node.color);
+          drawRoundedRectPath(ctx, node.x, node.y, node.width, node.height, 10);
+          ctx.fillStyle = c ? (hexToRgba(c, 0.08) || T.groupFill) : T.groupFill;
+          ctx.fill();
+
+          ctx.save();
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = c || T.groupStroke;
+          ctx.stroke();
+          ctx.restore();
+
+          const label = node.label || 'Grupo';
+          ctx.font = '600 12.5px Inter, sans-serif';
+          const textW = ctx.measureText(label).width;
+          const badgeW = Math.min(node.width, textW + 18);
+          const badgeH = 22;
+          const badgeY = node.y - 29;
+
+          drawRoundedRectPath(ctx, node.x, badgeY, badgeW, badgeH, 6);
+          ctx.fillStyle = T.badgeBg;
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = c || T.border;
+          ctx.stroke();
+
+          ctx.fillStyle = T.text;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, node.x + 9, badgeY + badgeH / 2);
+        });
+
+        // 3. Dibujar Conexiones Bézier, puntas de flecha y etiquetas
+        exEdges.forEach(edge => {
+          const fromNode = nodeMap.get(edge.fromNode);
+          const toNode = nodeMap.get(edge.toNode);
+          if (!fromNode || !toNode) return;
+
+          const side1 = edge.fromSide || 'right';
+          const side2 = edge.toSide || 'left';
+          const p1 = getAnchorPoint(fromNode, side1);
+          const p2 = getAnchorPoint(toNode, side2);
+          const { mid, cp1, cp2 } = computeBezier(p1, side1, p2, side2);
+
+          const strokeColor = resolveColor(edge.color) || T.edge;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.bezierCurveTo(cp1.x, cp1.y, cp2.x, cp2.y, p2.x, p2.y);
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 2.25;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          if (edge.toEnd !== 'none') {
+            const angleEnd = Math.atan2(p2.y - cp2.y, p2.x - cp2.x);
+            drawArrowheadCanvas(ctx, p2.x, p2.y, angleEnd, strokeColor);
+          }
+
+          if (edge.fromEnd === 'arrow') {
+            const angleStart = Math.atan2(p1.y - cp1.y, p1.x - cp1.x);
+            drawArrowheadCanvas(ctx, p1.x, p1.y, angleStart, strokeColor);
+          }
+
+          if (edge.label) {
+            ctx.font = '500 12px Inter, sans-serif';
+            const lw = ctx.measureText(edge.label).width + 16;
+            const lh = 22;
+
+            drawRoundedRectPath(ctx, mid.x - lw / 2, mid.y - lh / 2, lw, lh, 6);
+            ctx.fillStyle = T.labelBg;
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = resolveColor(edge.color) || T.border;
+            ctx.stroke();
+
+            ctx.fillStyle = T.text;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(edge.label, mid.x, mid.y);
+            ctx.textAlign = 'left';
+          }
+          ctx.restore();
+        });
+
+        // 4. Dibujar Tarjetas (text, file, link)
+        exNodes.filter(n => n.type !== 'group').forEach(node => {
+          const c = resolveColor(node.color);
+
+          ctx.save();
+          ctx.shadowColor = T.cardShadow;
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetY = 4;
+
+          drawRoundedRectPath(ctx, node.x, node.y, node.width, node.height, 10);
+          ctx.fillStyle = (c && c.startsWith('#')) ? mixColorsHex(c, T.cardBase, 0.12) : T.cardBase;
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = c || T.border;
+          ctx.stroke();
+          ctx.restore();
+
+          const padX = 14;
+          const padY = 12;
+          const innerW = node.width - padX * 2;
+          const innerH = node.height - padY * 2;
+
+          if (node.type === 'file' || node.type === 'link') {
+            const isFile = node.type === 'file';
+            const badgeText = isFile ? 'ARCHIVO' : 'ENLACE';
+            const target = isFile ? (node.file || 'archivo.md') : (node.url || 'https://');
+
+            drawRoundedRectPath(ctx, node.x + padX, node.y + padY, 64, 20, 5);
+            ctx.fillStyle = T.chipBg;
+            ctx.fill();
+
+            ctx.font = '600 10.5px Inter, sans-serif';
+            ctx.fillStyle = T.chipText;
+            ctx.textBaseline = 'middle';
+            ctx.fillText(badgeText, node.x + padX + 8, node.y + padY + 10);
+
+            ctx.font = '600 14px Inter, sans-serif';
+            ctx.fillStyle = T.title;
+            ctx.textBaseline = 'top';
+            const titleLines = wrapCanvasText(ctx, target, innerW);
+            titleLines.slice(0, 3).forEach((l, idx) => {
+              ctx.fillText(l, node.x + padX, node.y + padY + 28 + idx * 20);
+            });
+          } else {
+            drawMarkdownOnCanvas(ctx, T, node.text || '', node.x + padX, node.y + padY, innerW, innerH);
+          }
+        });
+
+        ctx.restore();
+
+        // Descargar archivo PNG
+        exportCanvas.toBlob(blob => {
+          if (!blob) {
+            showToast('No se pudo generar la imagen PNG');
+            return;
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = pngFileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast(`Imagen exportada: ${pngFileName}`);
+        }, 'image/png');
+      }
+
+      document.getElementById('btn-export-png').addEventListener('click', exportGraphToPng);
+
+      /* ==========================================================================
+         4. COPIAR / PEGAR / DUPLICAR, ALINEAR, AJUSTE A GRILLA Y TEMA
+         ========================================================================== */
+      function getGroupChildren(group) {
+        return doc.nodes.filter(c =>
+          c.id !== group.id &&
+          c.x >= group.x - 10 &&
+          c.y >= group.y - 10 &&
+          c.x + c.width <= group.x + group.width + 10 &&
+          c.y + c.height <= group.y + group.height + 10
+        );
+      }
+
+      let clipboardPayload = null;
+      let clipboardPlainText = '';
+      let pasteSerial = 0;
+
+      function collectSelectionPayload() {
+        if (selectedNodeIds.size === 0) return null;
+        const ids = new Set(selectedNodeIds);
+        doc.nodes.filter(n => ids.has(n.id) && n.type === 'group').forEach(g => {
+          getGroupChildren(g).forEach(c => ids.add(c.id));
+        });
+        const clone = o => JSON.parse(JSON.stringify(o));
+        return {
+          nodes: doc.nodes.filter(n => ids.has(n.id)).map(clone),
+          edges: doc.edges.filter(e => ids.has(e.fromNode) && ids.has(e.toNode)).map(clone)
+        };
+      }
+
+      function payloadToPlainText(payload) {
+        const parts = payload.nodes.map(n => {
+          if (n.type === 'group') return n.label || '';
+          if (n.type === 'link') return n.url || '';
+          if (n.type === 'file') return n.file || '';
+          return n.text || '';
+        }).filter(Boolean);
+        return parts.join('\n\n') || '\u200b';
+      }
+
+      function insertPayload(payload, dx, dy) {
+        pushHistory();
+        const idMap = new Map();
+        const newIds = [];
+        payload.nodes.forEach(n => {
+          const nid = generateId();
+          idMap.set(n.id, nid);
+          doc.nodes.push({ ...n, id: nid, x: n.x + dx, y: n.y + dy });
+          newIds.push(nid);
+        });
+        payload.edges.forEach(e => {
+          doc.edges.push({ ...e, id: generateId(), fromNode: idMap.get(e.fromNode), toNode: idMap.get(e.toNode) });
+        });
+        selectedNodeIds = new Set(newIds);
+        selectedEdgeId = null;
+        editingId = null;
+        renderAll();
+        saveToLocalStorage();
+      }
+
+      function pasteOffsetFor(payload) {
+        pasteSerial++;
+        const off = 32 * pasteSerial;
+        // Si lo copiado queda fuera de la vista actual, llevarlo al centro de la pantalla
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        payload.nodes.forEach(n => {
+          minX = Math.min(minX, n.x); minY = Math.min(minY, n.y);
+          maxX = Math.max(maxX, n.x + n.width); maxY = Math.max(maxY, n.y + n.height);
+        });
+        const tl = screenToWorld(0, 0);
+        const br = screenToWorld(window.innerWidth, window.innerHeight);
+        const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+        if (cx < tl.x || cx > br.x || cy < tl.y || cy > br.y) {
+          const c = screenToWorld(window.innerWidth / 2, window.innerHeight / 2);
+          return { dx: Math.round(c.x - cx), dy: Math.round(c.y - cy) };
+        }
+        return { dx: off, dy: off };
+      }
+
+      function duplicateSelected() {
+        const payload = collectSelectionPayload();
+        if (!payload) return;
+        insertPayload(payload, 32, 32);
+        showToast(`Duplicado: ${payload.nodes.length} elemento(s)`);
+      }
+
+      function isTypingTarget(t) {
+        return t && ['INPUT', 'TEXTAREA'].includes(t.tagName);
+      }
+
+      function handleCopyOrCut(e, isCut) {
+        if (isTypingTarget(e.target)) return;
+        const payload = collectSelectionPayload();
+        if (!payload) return;
+        e.preventDefault();
+        clipboardPayload = payload;
+        clipboardPlainText = payloadToPlainText(payload);
+        e.clipboardData.setData('text/plain', clipboardPlainText);
+        pasteSerial = 0;
+        if (isCut) {
+          deleteSelected();
+          showToast(`Cortado: ${payload.nodes.length} elemento(s)`);
+        } else {
+          showToast(`Copiado: ${payload.nodes.length} elemento(s)`);
+        }
+      }
+
+      document.addEventListener('copy', e => handleCopyOrCut(e, false));
+      document.addEventListener('cut', e => handleCopyOrCut(e, true));
+
+      document.addEventListener('paste', e => {
+        if (isTypingTarget(e.target)) return;
+        if (document.querySelector('.modal-backdrop.open')) return;
+        const text = e.clipboardData?.getData('text/plain') || '';
+        e.preventDefault();
+
+        if (clipboardPayload && text === clipboardPlainText) {
+          const { dx, dy } = pasteOffsetFor(clipboardPayload);
+          insertPayload(clipboardPayload, dx, dy);
+          return;
+        }
+
+        const trimmed = text.trim();
+        if (!trimmed) return;
+
+        const pos = lastPointer ? screenToWorld(lastPointer.x, lastPointer.y) : screenToWorld(window.innerWidth / 2, window.innerHeight / 2);
+        if (/^https?:\/\/\S+$/i.test(trimmed)) {
+          addNodeAt('link', pos.x, pos.y, { url: trimmed });
+        } else {
+          addNodeAt('text', pos.x, pos.y, { text });
+          const created = doc.nodes[doc.nodes.length - 1];
+          const estLines = Math.ceil(text.length / 34) + (text.split('\n').length - 1);
+          created.height = Math.min(480, Math.max(140, estLines * 21 + 28));
+          renderAll();
+          saveToLocalStorage();
+        }
+        showToast('Pegado como tarjeta');
+      });
+
+      document.getElementById('btn-duplicate-selected').addEventListener('click', duplicateSelected);
+
+      /* ---- Alinear y distribuir ---- */
+      const alignMenuEl = document.getElementById('align-menu');
+      document.getElementById('btn-align-toggle').addEventListener('click', () => alignMenuEl.classList.toggle('open'));
+
+      function applyMoves(plan, deltas) {
+        plan.forEach((p, i) => {
+          const d = deltas[i];
+          if (!d || (d.dx === 0 && d.dy === 0)) return;
+          p.node.x += d.dx; p.node.y += d.dy;
+          p.kids.forEach(k => { k.x += d.dx; k.y += d.dy; });
+        });
+      }
+
+      function alignSelected(mode) {
+        const nodes = doc.nodes.filter(n => selectedNodeIds.has(n.id));
+        if (nodes.length < 2) return;
+        const isDist = mode === 'dist-h' || mode === 'dist-v';
+        if (isDist && nodes.length < 3) {
+          showToast('Selecciona 3 o más elementos para distribuir');
+          return;
+        }
+
+        // Los grupos arrastran consigo lo que contienen (si no está también seleccionado)
+        const plan = nodes.map(n => ({
+          node: n,
+          kids: n.type === 'group' ? getGroupChildren(n).filter(c => !selectedNodeIds.has(c.id)) : []
+        }));
+
+        const minX = Math.min(...nodes.map(n => n.x));
+        const maxR = Math.max(...nodes.map(n => n.x + n.width));
+        const minY = Math.min(...nodes.map(n => n.y));
+        const maxB = Math.max(...nodes.map(n => n.y + n.height));
+        let deltas;
+
+        if (!isDist) {
+          deltas = nodes.map(n => {
+            let dx = 0, dy = 0;
+            if (mode === 'left') dx = minX - n.x;
+            else if (mode === 'right') dx = maxR - (n.x + n.width);
+            else if (mode === 'hcenter') dx = (minX + maxR) / 2 - (n.x + n.width / 2);
+            else if (mode === 'top') dy = minY - n.y;
+            else if (mode === 'bottom') dy = maxB - (n.y + n.height);
+            else if (mode === 'vcenter') dy = (minY + maxB) / 2 - (n.y + n.height / 2);
+            return { dx: Math.round(dx), dy: Math.round(dy) };
+          });
+        } else {
+          const horiz = mode === 'dist-h';
+          const order = [...nodes].sort((a, b) => horiz ? a.x - b.x : a.y - b.y);
+          const size = n => horiz ? n.width : n.height;
+          const start = horiz ? order[0].x : order[0].y;
+          const end = horiz ? order[order.length - 1].x + order[order.length - 1].width : order[order.length - 1].y + order[order.length - 1].height;
+          const gap = (end - start - order.reduce((s, n) => s + size(n), 0)) / (order.length - 1);
+          const targets = new Map();
+          let cursor = start;
+          order.forEach(n => { targets.set(n.id, Math.round(cursor)); cursor += size(n) + gap; });
+          deltas = nodes.map(n => horiz
+            ? { dx: targets.get(n.id) - n.x, dy: 0 }
+            : { dx: 0, dy: targets.get(n.id) - n.y });
+        }
+
+        if (deltas.every(d => d.dx === 0 && d.dy === 0)) return;
+        pushHistory();
+        applyMoves(plan, deltas);
+        renderAll();
+        saveToLocalStorage();
+      }
+
+      alignMenuEl.querySelectorAll('[data-align]').forEach(btn => {
+        btn.addEventListener('click', () => alignSelected(btn.dataset.align));
+      });
+
+      /* ---- Ajuste a grilla y tema ---- */
+      const snapBtn = document.getElementById('btn-snap');
+      function syncSnapButton() { snapBtn.classList.toggle('active', prefs.snap); }
+      snapBtn.addEventListener('click', () => {
+        prefs.snap = !prefs.snap;
+        savePrefs();
+        syncSnapButton();
+        showToast(prefs.snap ? 'Ajuste a la grilla: activado' : 'Ajuste a la grilla: desactivado');
+      });
+      syncSnapButton();
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', prefs.theme);
+        savePrefs();
+      });
+      document.documentElement.setAttribute('data-theme', prefs.theme);
+
+      /* ==========================================================================
+         INICIALIZACIÓN
+         ========================================================================== */
+      function init() {
+        let restored = false;
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed?.doc && Array.isArray(parsed.doc.nodes)) {
+              doc = parsed.doc;
+              if (parsed.view) view = parsed.view;
+              if (parsed.fileName) currentFileName = parsed.fileName;
+              restored = true;
+            }
+          }
+        } catch (e) {
+          restored = false;
+        }
+
+        if (!restored) {
+          createWelcomeCanvas();
+          renderAll();
+          fitToScreen();
+        } else {
+          renderAll();
+          applyViewportTransform();
+        }
+      }
+
+      window.addEventListener('resize', applyViewportTransform);
+      init();
+    })();
+  </script>
+</body>
+</html>
